@@ -5,6 +5,8 @@ This project will use the following high level technical stack:
 
 The frontend gets its data from the backend's JSON API. The backend keeps the data in a local SQLite database file, using SQLAlchemy Core with no raw SQL, and fills it with the sample data when the database is new.
 
+Alembic migrations in `backend/migrations/` create and change the database schema. The backend applies any missing migrations when it starts, so an existing database keeps its data when the schema changes. Every schema change is a new migration.
+
 Prefer popular, well-supported libraries to custom code, such as for the data tables, the charts and the drag-and-drop pipeline. Don't hand-roll what a mature library does well.
 
 For now it runs locally. Later, Supabase will provide sign-in and the database, and the app will be deployed to Render.
@@ -14,6 +16,7 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data
+- `npm run empty` deletes all the data, leaving an empty CRM
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 

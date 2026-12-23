@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable mockup A: Clear ledger</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --page: #F0F4F5; --panel: #FFFFFF; --ink: #073B4C; --muted: rgba(7,59,76,.65); --faint: rgba(7,59,76,.08);
+    --sea: #06D6A0; --sea-text: #04805F; --mari: #FFC145; --mari-text: #9A6A00; --coral: #F78C6B;
+    --cer: #118AB2; --cer-strong: #0B6E8F; --rasp: #EF476F; --rasp-strong: #C9244D; --mist: #CDD8DB;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Instrument Sans", sans-serif; background: var(--page); color: var(--ink); font-size: 14px; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+  aside { background: var(--panel); padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 24px; }
+  .mark { width: 32px; height: 32px; border-radius: 8px; background: var(--ink); display: grid; place-items: center; }
+  .brand b { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+  .brand small { display: block; font-family: "Instrument Serif", serif; font-style: italic; font-size: 13px; color: var(--muted); }
+  nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; }
+  nav a.on { background: rgba(6,214,160,.14); color: var(--ink); font-weight: 600; }
+  nav svg { width: 18px; height: 18px; }
+  main { padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  h1 { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+  header p { color: var(--muted); margin-top: 4px; }
+  .btn { background: var(--sea); color: var(--ink); border: 0; border-radius: 8px; padding: 10px 16px; font: 600 14px "Instrument Sans"; }
+  .btn.ghost { background: var(--panel); }
+  .row { display: grid; gap: 24px; }
+  .tiles { grid-template-columns: repeat(4, 1fr); }
+  .panel { background: var(--panel); border-radius: 12px; padding: 24px; box-shadow: 0 1px 2px rgba(7,59,76,.04), 0 4px 16px rgba(7,59,76,.04); }
+  .tile .label { color: var(--muted); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .tile .label i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .tile .value { font-family: "JetBrains Mono", monospace; font-size: 28px; font-weight: 600; margin: 12px 0 6px; letter-spacing: -.02em; }
+  .tile .sub { color: var(--muted); font-size: 13px; }
+  .up { color: var(--sea-text); font-weight: 600; }
+  .mid { grid-template-columns: 2fr 1fr; }
+  .low { grid-template-columns: 1fr 1fr 1fr; align-items: start; }
+  .ph { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+  h2 { font-size: 16px; font-weight: 600; }
+  .ph span { color: var(--muted); font-size: 13px; }
+  .legend { display: flex; gap: 16px; color: var(--muted); font-size: 13px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  svg text { font-family: "Instrument Sans"; fill: rgba(7,59,76,.6); font-size: 11px; }
+  .funnel { display: flex; flex-direction: column; gap: 14px; }
+  .fstage .top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .fstage .top b { font-weight: 600; }
+  .fstage .top span { font-family: "JetBrains Mono"; color: var(--muted); }
+  .track { height: 10px; background: var(--faint); border-radius: 6px; overflow: hidden; }
+  .track div { height: 100%; border-radius: 6px; }
+  .list { display: flex; flex-direction: column; }
+  .item { display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; padding: 12px 0; align-items: start; }
+  .item + .item { box-shadow: 0 -1px 0 var(--faint); }
+  .check { width: 18px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px rgba(7,59,76,.3); margin-top: 1px; }
+  .item b { font-weight: 500; display: block; }
+  .item a { color: var(--cer-strong); text-decoration: none; font-size: 13px; }
+  .when { font-family: "JetBrains Mono"; font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; }
+  .chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; font-size: 12px; font-weight: 600; }
+  .chip.over { background: rgba(239,71,111,.12); color: var(--rasp-strong); }
+  .chip.soon { background: rgba(17,138,178,.10); color: var(--cer-strong); }
+  .dot { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; }
+  .dot svg { width: 11px; height: 11px; }
+  .group { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 4px 0 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#06D6A0" stroke-width="2.5" stroke-linecap="round"><path d="M4 18 10 8l4 6 6-9"/></svg></div>
+      <div><b>Accountable</b><small>Sales, kept in order</small></div>
+    </div>
+    <nav>
+      <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/></svg>Organizations</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.6 3.5 5.2"/></svg>Contacts</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.6-.9-1.7-1.5-3-1.5-1.9 0-3 1-3 2.3 0 3.2 6.2 1.8 6.2 5 0 1.4-1.3 2.4-3.2 2.4-1.4 0-2.6-.6-3.2-1.6M12 5.5V7M12 17v1.5"/></svg>Deals</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header>
+      <div><h1>Dashboard</h1><p>Wednesday 23 December 2026</p></div>
+      <div style="display:flex;gap:12px"><button class="btn ghost">Log activity</button><button class="btn">New deal</button></div>
+    </header>
+
+    <section class="row tiles">
+      <div class="panel tile"><div class="label"><i style="background:var(--sea)"></i>Open pipeline</div><div class="value">$460,500</div><div class="sub"><span class="mono">16</span> open deals</div></div>
+      <div class="panel tile"><div class="label"><i style="background:var(--cer)"></i>Expected revenue</div><div class="value">$153,300</div><div class="sub">Value x probability, open deals</div></div>
+      <div class="panel tile"><div class="label"><i style="background:var(--mari)"></i>Won this month</div><div class="value">$58,000</div><div class="sub"><span class="mono">1</span> deal won in December</div></div>
+      <div class="panel tile"><div class="label"><i style="background:var(--coral)"></i>Win rate</div><div class="value">68%</div><div class="sub"><span class="mono">13</span> won, <span class="mono">6</span> lost, last 12 months</div></div>
+    </section>
+
+    <section class="row mid">
+      <div class="panel">
+        <div class="ph"><h2>Revenue won</h2><div class="legend"><span><i style="background:var(--sea)"></i>Won, last 12 months</span><span><i style="background:var(--cer)"></i>Expected, next 6 months</span></div></div>
+        <svg id="line" viewBox="0 0 760 330" width="100%"></svg>
+      </div>
+      <div class="panel">
+        <div class="ph"><h2>Pipeline by stage</h2><span>Value now at each stage</span></div>
+        <div class="funnel" id="funnel"></div>
+      </div>
+    </section>
+
+    <section class="row low">
+      <div class="panel">
+        <div class="ph"><h2>Deals won</h2><span>Per month</span></div>
+        <svg id="bars" viewBox="0 0 380 300" width="100%"></svg>
+      </div>
+      <div class="panel">
+        <div class="ph"><h2>Follow-ups</h2><span><span class="mono">2</span> overdue</span></div>
+        <div class="list" id="follow"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><h2>Recent activity</h2><span>Latest 10</span></div>
+        <div class="list" id="recent"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const won = [24,0,38,29,41,33,27,52,71,46,83,58];
+const count = [1,0,1,1,1,1,1,1,2,1,2,1];
+const forecast = [41,36,29,22,15,10];
+const ns = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+
+// Line chart
+(() => {
+  const s = document.getElementById("line"), L = 44, R = 744, T = 12, B = 298, max = 100;
+  const labels = [...months, "Jan","Feb","Mar","Apr","May","Jun"];
+  const step = (R - L) / (labels.length - 1);
+  const y = v => B - (v / max) * (B - T);
+  for (let v = 0; v <= 100; v += 25) {
+    el("line", { x1: L, x2: R, y1: y(v), y2: y(v), stroke: "rgba(7,59,76,.08)" }, s);
+    el("text", { x: L - 10, y: y(v) + 4, "text-anchor": "end" }, s).textContent = v ? "$" + v + "k" : "$0";
+  }
+  labels.forEach((m, i) => { if (i % 2 === 0) el("text", { x: L + i * step, y: B + 22, "text-anchor": "middle" }, s).textContent = m; });
+  const defs = el("defs", {}, s), g = el("linearGradient", { id: "fill", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  el("stop", { offset: 0, "stop-color": "#06D6A0", "stop-opacity": .22 }, g); el("stop", { offset: 1, "stop-color": "#06D6A0", "stop-opacity": 0 }, g);
+  const pts = won.map((v, i) => [L + i * step, y(v)]);
+  const d = pts.map((p, i) => (i ? "L" : "M") + p.join(",")).join(" ");
+  el("path", { d: d + ` L${pts[11][0]},${B} L${L},${B} Z`, fill: "url(#fill)" }, s);
+  el("path", { d, fill: "none", stroke: "#06D6A0", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+  const fp = [pts[11], ...forecast.map((v, i) => [L + (12 + i) * step, y(v)])];
+  el("path", { d: fp.map((p, i) => (i ? "L" : "M") + p.join(",")).join(" "), fill: "none", stroke: "#118AB2", "stroke-width": 2.5, "stroke-dasharray": "6 6", "stroke-linecap": "round" }, s);
+  el("line", { x1: pts[11][0], x2: pts[11][0], y1: T, y2: B, stroke: "rgba(7,59,76,.18)", "stroke-dasharray": "2 4" }, s);
+  el("text", { x: pts[11][0] + 6, y: B - 8 }, s).textContent = "Today";
+  // hover tooltip shown on November
+  const p = pts[10];
+  el("circle", { cx: p[0], cy: p[1], r: 5, fill: "#fff", stroke: "#06D6A0", "stroke-width": 3 }, s);
+  el("rect", { x: p[0] - 52, y: p[1] - 50, width: 104, height: 38, rx: 8, fill: "#fff", filter: "drop-shadow(0 2px 6px rgba(7,59,76,.15))" }, s);
+  const t1 = el("text", { x: p[0], y: p[1] - 34, "text-anchor": "middle" }, s); t1.textContent = "November 2026";
+  const t2 = el("text", { x: p[0], y: p[1] - 19, "text-anchor": "middle", style: "font-family:JetBrains Mono;font-size:12px;font-weight:600;fill:#073B4C" }, s); t2.textContent = "$83,000";
+})();
+
+// Bars
+(() => {
+  const s = document.getElementById("bars"), L = 24, R = 372, T = 8, B = 270, max = 2;
+  const w = (R - L) / 12;
+  for (let v = 0; v <= 2; v++) {
+    const yy = B - v / max * (B - T);
+    el("line", { x1: L, x2: R, y1: yy, y2: yy, stroke: "rgba(7,59,76,.08)" }, s);
+    el("text", { x: L - 8, y: yy + 4, "text-anchor": "end" }, s).textContent = v;
+  }
+  count.forEach((c, i) => {
+    const h = c / max * (B - T);
+    if (c) el("rect", { x: L + i * w + 5, y: B - h, width: w - 10, height: h, rx: 5, fill: "#FFC145" }, s);
+    el("text", { x: L + i * w + w / 2, y: B + 20, "text-anchor": "middle" }, s).textContent = months[i][0];
+  });
+})();
+
+// Funnel
+const stages = [
+  ["New", 96000, 4, "var(--sea)"], ["Qualified", 142500, 5, "var(--mari)"], ["Proposal", 118000, 4, "var(--coral)"],
+  ["Negotiation", 104000, 3, "var(--cer)"], ["Won, last 12 months", 502000, 13, "var(--ink)"]
+];
+const fmt = n => "$" + n.toLocaleString("en-US");
+document.getElementById("funnel").innerHTML = stages.map(([n, v, c, col]) => `
+  <div class="fstage"><div class="top"><b>${n}</b><span>${fmt(v)} · ${c}</span></div>
+  <div class="track"><div style="width:${Math.max(6, v / 502000 * 100)}%;background:${col}"></div></div></div>`).join("") +
+  `<div style="margin-top:6px;padding-top:14px;box-shadow:0 -1px 0 var(--faint);display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--muted)">Open, total</span><b class="mono">$460,500</b></div>`;
+
+// Follow-ups
+const follow = [
+  ["over", "Send revised proposal", "Fleet telematics rollout", "4 days late"],
+  ["over", "Call back about pricing", "Priya Raman", "2 days late"],
+  ["soon", "Demo for the finance team", "Northwind Clinics renewal", "Today"],
+  ["soon", "Check contract redlines", "Brightline Retail POS upgrade", "29 Dec"],
+  ["soon", "Intro call", "Marco Bellini", "5 Jan"]
+];
+document.getElementById("follow").innerHTML = follow.map(([k, t, r, w]) => `
+  <div class="item"><div class="check"></div><div><b>${t}</b><a href="#">${r}</a></div>
+  <div class="when">${k === "over" ? `<span class="chip over">${w}</span>` : w}</div></div>`).join("");
+
+// Recent activity
+const icons = {
+  stage: ["#073B4C", '<path d="M5 12h14M13 6l6 6-6 6" stroke="#CDD8DB" stroke-width="3" fill="none"/>'],
+  call: ["rgba(6,214,160,.18)", '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" fill="#04805F"/>'],
+  email: ["rgba(17,138,178,.14)", '<path d="M3 6h18v12H3zM3 6l9 7 9-7" stroke="#0B6E8F" stroke-width="2.5" fill="none"/>'],
+  note: ["rgba(255,193,69,.25)", '<path d="M5 3h10l4 4v14H5z" fill="#9A6A00"/>']
+};
+const recent = [
+  ["stage", "Moved from Proposal to Negotiation", "Atlas Manufacturing ERP link", "2h"],
+  ["call", "Talked through rollout timeline", "Dana Whitfield", "4h"],
+  ["email", "Sent the pricing sheet", "Cobalt Finance", "6h"],
+  ["stage", "Moved from Negotiation to Won", "Kestrel Software annual licence", "1d"],
+  ["note", "Budget approved for Q1", "Harbor Logistics", "1d"],
+  ["call", "Left a voicemail", "Priya Raman", "2d"],
+  ["email", "Shared case study", "Lumen Health", "2d"],
+  ["note", "Wants a 3-year term", "Brightline Retail", "3d"],
+  ["stage", "Moved from New to Qualified", "Orchard Foods ordering portal", "3d"],
+  ["call", "Discovery call", "Tomas Okafor", "4d"],
+];
+document.getElementById("recent").innerHTML = recent.map(([k, t, r, w]) => `
+  <div class="item"><div class="dot" style="background:${icons[k][0]}"><svg viewBox="0 0 24 24">${icons[k][1]}</svg></div>
+  <div><b>${t}</b><a href="#">${r}</a></div><div class="when">${w} ago</div></div>`).join("");
+</script>
+</body>
+</html>

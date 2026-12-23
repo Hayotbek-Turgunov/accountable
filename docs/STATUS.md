@@ -1,1 +1,1 @@
-The project has not yet started.
+The MVP is in the Build stage. `docs/intent.md` has been updated from the Plan stage interview, and `docs/spec.md` sets out the requirements and design, with mockup B (Midnight rail) as the chosen look. `docs/plan.md` lists the files, the order of work in phases, the risks and the tests. No code has been written yet.
