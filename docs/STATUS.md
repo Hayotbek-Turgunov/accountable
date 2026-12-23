@@ -1,1 +1,56 @@
-The MVP is in the Build stage. `docs/intent.md` has been updated from the Plan stage interview, and `docs/spec.md` sets out the requirements and design, with mockup B (Midnight rail) as the chosen look. `docs/plan.md` lists the files, the order of work in phases, the risks and the tests. No code has been written yet.
+The MVP is built, following `docs/plan.md`. `npm test` passes (101 backend, 21 frontend, 33 end-to-end), and Claude has walked through the app end to end in Chrome. The dashboard has been measured against mockup B at 1440px and lines up with it. Screenshots are in `.playwright-mcp/compare/`. It's waiting for the product owner's own check (D21).
+
+## How to run it
+
+1. Install [Node.js](https://nodejs.org) (20 or later) and [uv](https://docs.astral.sh/uv/).
+2. From the repo root, run `npm run dev`. The first run needs an internet connection, to install the npm and Python packages; every run after that works offline.
+3. Open `http://localhost:5173` in Google Chrome. The dashboard appears with sample data already loaded.
+
+Other commands:
+
+- `npm run seed` resets the database to fresh sample data.
+- `npm run empty` empties the database, leaving an empty CRM.
+- `npm test` runs the backend, frontend and end-to-end tests. It uses its own database, so it never touches your data.
+
+Your data lives in `data/accountable.db` (git-ignored). To keep a copy, copy that file; there's no export.
+
+## Review of the build (2026-12-23)
+
+A review against `docs/REVIEW.md` found these. All are fixed (see `docs/plan.md` section 5), and `npm test` passes. New tests cover 1, 2, 5 and the board's rollback in 4. The error messages in 3 and the end of the flicker in 4 have no automated test.
+
+**Important**
+
+1. A deal left without an organization (its organization was deleted) can't be edited while it still has a main contact: the save fails with "The main contact must work at the deal's organization", under a disabled dropdown. The same 422 hits a deal whose main contact has moved to another organization, while the form shows "No main contact". This breaks C6.
+
+**Minor**
+
+2. Some bad input gives a 500 instead of a 422: a name that isn't text, a value of "inf", or a value too big for the database.
+3. "Mark done" and deleting an activity show nothing if the save fails, and the dashboard checkbox stays ticked.
+4. After a drop on the board, the card can jump back to where it was for a moment before moving. Two quick drags where the first save fails also undo the second on screen.
+5. With an empty CRM, the revenue panel shows $0 and an empty chart instead of a short line and an add button (spec 6.6).
+
+**Nits**
+
+6. `plan.md` says dashboard month names use `en-US`, but the code uses `en-GB`.
+7. `plan.md` lists a `Panel` component that doesn't exist (panels are a CSS class).
+8. `.mcp.json` runs `@playwright/mcp@latest` rather than a pinned version.
+9. Contacts search also matches the full name, which spec 6.4 doesn't mention.
+
+How each was settled: 6 by switching the code to `en-US`; 7 and 9 by recording them in `docs/plan.md` (and spec 6.4 for 9) rather than changing the code; 8 by pinning `@playwright/mcp@0.0.88`.
+
+A rerun of `npm test` also turned up a flaky end-to-end check in `pipeline.spec.ts`: it read the board's cards straight after loading the page, before they had arrived. It now waits for them.
+
+## Second review of the build (2026-12-24)
+
+A second review against `docs/REVIEW.md` found no Important issues. It found these. All are fixed (see `docs/plan.md` section 5), and `npm test` passes. New tests cover 1 (`test_ids.py`), 2 (`test_dashboard.py`) and 3 (`Modal.test.tsx`). 4 and 5 were settled in the docs: spec 6.2 now allows the two `PRAGMA` statements, and spec FR19 and 6.6 now describe the Won and Lost headers as built.
+
+**Minor**
+
+1. A record ID too big for SQLite gives a 500 instead of a 422, in the URL (`GET /api/deals/1000000000000000000000000000000`) or in a body (`organization_id`, `contact_id`, `deal_id`). The first review's fix for bad input covered deal values but not IDs.
+2. The revenue chart leaves out open deals expected to close later this month. The forecast starts next month and the past months only count won deals, so those deals are on no part of the chart, while the "Expected revenue" figure includes them (FR32).
+3. Clicking outside a form closes it and loses what was typed. Spec 6.5 only has Escape and Cancel close a form, and there's no undo.
+
+**Nits**
+
+4. `backend/app/db.py` turns on SQLite foreign keys and WAL with `PRAGMA` strings, which is raw SQL. TECH_STACK.md and spec 6.2 say no raw SQL, and this exception isn't written down.
+5. The Won and Lost column headers on the board show "won" or "lost" where spec 6.6 says each column shows its expected revenue.

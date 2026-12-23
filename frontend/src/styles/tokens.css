@@ -1,0 +1,43 @@
+:root {
+  /* Surfaces and ink (spec 6.7) */
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --ink-muted: rgba(7, 59, 76, 0.65);
+  --ink-faint: rgba(7, 59, 76, 0.07);
+  --ink-line: rgba(7, 59, 76, 0.12);
+  --hover: rgba(7, 59, 76, 0.035);
+
+  /* Brand colors, and the darker shades used for small text (C7) */
+  --sea-green: #06d6a0;
+  --sea-green-text: #04805f;
+  --marigold: #ffc145;
+  --marigold-text: #9a6a00;
+  --coral: #f78c6b;
+  --coral-text: #a8482a;
+  --cerulean: #118ab2;
+  --cerulean-strong: #0b6e8f;
+  --raspberry: #ef476f;
+  --raspberry-strong: #c9244d;
+  --sea-mist: #cdd8db;
+  --lost: #c3ced2;
+
+  /* Shapes and spacing (spec 6.7, 6.13) */
+  --radius-panel: 16px;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --shadow-panel: 0 2px 20px rgba(7, 59, 76, 0.05);
+  --shadow-card: 0 1px 3px rgba(7, 59, 76, 0.08), 0 4px 14px rgba(7, 59, 76, 0.05);
+  --shadow-lift: 0 10px 30px rgba(7, 59, 76, 0.18);
+  --gap-panel: 24px;
+  --pad-panel: 28px;
+
+  /* Chips (C9) */
+  --chip-height: 22px;
+  --chip-font: 12px;
+  --chip-pad: 8px;
+
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+}

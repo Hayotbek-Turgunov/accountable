@@ -175,7 +175,7 @@ Claude made these choices alone while writing the spec, where the intent, the st
 **Dashboard**
 
 - **S13.** Four figure tiles: open pipeline, expected revenue, won this month, and win rate (C1).
-- **S14.** Line chart: revenue won per month over the last 12 months, with a dashed line for expected revenue over the next 6 months, by expected close month.
+- **S14.** Line chart: revenue won per month over the last 12 months, with a dashed line for expected revenue over the next 6 months, by expected close month. The dashed line starts at this month, from the revenue won so far plus the expected revenue of open deals still due to close this month.
 - **S15.** Bar chart: number of deals won per month over the last 12 months.
 - **S16.** Pipeline funnel: value now at each stage (C3).
 - **S17.** Recent activity shows the latest 10 entries.
@@ -236,7 +236,7 @@ Claude made these choices alone while writing the spec, where the intent, the st
 
 **Pipeline**
 
-- **FR19.** The board has one column per stage, New to Lost. Each column shows its deal count, total value and expected revenue, and the board shows both figures for all open deals.
+- **FR19.** The board has one column per stage, New to Lost. Each column shows its deal count and total value, the open columns also show their expected revenue, and the board shows both figures for all open deals. Won and Lost show "won" or "lost" in place of expected revenue, since it would only repeat the value (Won) or be $0 (Lost).
 - **FR20.** Dragging a card to another column changes the deal's stage (with FR13 to FR15). Dragging within a column changes its place. A card can be dropped at any position, and the order survives a refresh.
 - **FR21.** The totals update as soon as a card moves.
 - **FR22.** Each column has an add button that creates a deal at that stage.
@@ -350,7 +350,7 @@ Indexes on every foreign key, on `deals.stage` and on `activities.follow_up_date
 - The first migration creates these four tables. Every later schema change is a new migration with `upgrade` and `downgrade`. The schema is never changed by hand or with `metadata.create_all()`.
 - The backend runs `alembic upgrade head` on startup, before serving requests. A new database gets every migration and then the sample data. An existing one gets only what it's missing, and keeps its data.
 - Migrations change the schema only. Sample data comes from the seed code, which always matches the latest schema.
-- Batch mode (`render_as_batch=True`) is used for SQLite. No SQLite-only types or raw SQL are used.
+- Batch mode (`render_as_batch=True`) is used for SQLite. No SQLite-only types or raw SQL are used. The one exception is the two `PRAGMA` statements that turn on foreign keys and WAL for each SQLite connection, since SQLAlchemy Core has no construct for them. They're connection settings, not schema, so they don't affect a later move to Postgres.
 - The tests run every migration on a new database, so a broken migration fails `npm test`.
 
 ### 6.3 Business rules
@@ -405,7 +405,7 @@ FastAPI under `/api`, JSON in and out. Validation errors return 422 with a messa
 | `POST /api/activities` and `PATCH/DELETE /api/activities/{id}` | log, edit, mark done and delete; PATCH and DELETE refuse `stage_change` with 409 |
 | `GET /api/dashboard` | every dashboard figure in one response |
 
-Search (`q`) is case-insensitive and matches name, email, website, industry and job title, whichever the record has.
+Search (`q`) is case-insensitive and matches name, email, website, industry and job title, whichever the record has. For contacts, the name is the first name, the last name, or both together ("Ada Lovelace").
 
 ### 6.5 Layout and navigation
 
@@ -487,7 +487,7 @@ Details take the left third of the page and the timeline the right two thirds. T
 **Pipeline**
 
 - **Board figures:** total value and expected revenue of open deals.
-- **Columns:** six, from New to Lost. Each one's header shows a color dot, the stage name, the deal count, the total value, the expected revenue and a "+" button.
+- **Columns:** six, from New to Lost. Each one's header shows a color dot, the stage name, the deal count, the total value and a "+" button. The open columns also show their expected revenue, and Won and Lost show "won" or "lost" in its place (FR19).
 - **Cards:** white, rounded, with a soft shadow. Each shows the deal name, the organization, the value, the close date and the "Late" tag when late.
 - **Dragging:**
   - Built with dnd-kit.

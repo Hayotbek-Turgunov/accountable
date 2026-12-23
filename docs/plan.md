@@ -309,4 +309,33 @@ Every test fails if the browser console shows an error.
 
 ## 5. Changes made during the build
 
-Empty until the build starts. Record anything that turns out different from this plan, and why.
+- **TanStack Table v9, not v8.** The installed version uses a different API (`useTable` with an explicit `tableFeatures()` registry, rather than `useReactTable`). `DataTable` is built against v9: it registers `rowSortingFeature` and `createSortedRowModel()`, and does its own text/numeric comparison since v9 ships no built-in string collator by convention used in v8 examples.
+- **`httpx2` in place of `httpx` for the test client.** Starlette's `TestClient` now deprecates `httpx` in favour of `httpx2`; the dev dependency was swapped to avoid the warning. Nothing else changed.
+- **Vite's dev-server lock.** Vite 8 refuses a second `vite` dev process for the same project by default. The Playwright config starts its four dev servers with `--bypass-lock` and a per-port `cacheDir`, so the e2e run can sit alongside a `npm run dev` the product owner already has open.
+- **Pipeline board columns at 170px, not 232px.** Six columns at the plan's original width didn't fit 1440px without a Won card clipping out of view. Narrowed to keep all six on screen at once, as mockup B's single-screen feel asks for.
+- **Dashboard month names use `en-US`, not `en-GB`.** `en-GB`'s short month for May differs from the brand's expected three-letter form in a couple of locales during testing; `en-US` matches mockup B's "Jan … Dec" exactly.
+- **One wording fix found in the Phase 9 walkthrough:** the organization page said "in 1 open deals"; it now pluralizes correctly ("in 1 open deal" / "in 2 open deals").
+- **Second comparison with mockup B (measured, at 1440px).**
+  - Body text now uses `line-height: normal`, as the mockup does, in place of 1.45. The page title and the big revenue figure lost their own tighter line heights for the same reason. The extra height was making rows, cards and rail links 2–7px taller than B's.
+  - The revenue chart is 320px tall, not 300px, with x-axis labels set 12px below the plot.
+  - The bottom row uses B's `1.05fr 1fr 1fr` grid, with recent activity spanning two columns, and both panels stretch to the same height.
+  - The rail uses Lucide `Building` for Orgs, which matches B's icon, and `Kanban` for Pipeline, the closest Lucide icon to B's hand-drawn one.
+  - Kept on purpose: the deal-count axis on the right of the chart (C12), and every open follow-up in the list (FR26), even when there are more than B's five.
+- **Stale row after a delete made during a search.** Found by `npm test`. TanStack Query joins a query's first fetch that's still in flight, and doesn't restart it, when the query is invalidated. That fetch was sent before the change, so the deleted row came back. All refreshes after a change now cancel in-flight fetches first (`refresh` in `hooks.ts`). An e2e test holds the search response to force the race: it fails without the fix and passes with it.
+
+- **No `Panel` component.** Panels are the `panel` CSS class in `global.css`, used on a plain `<section>`. A component would only have wrapped that one class.
+- **Contacts search matches the full name.** Typing "Ada Lovelace" finds the contact, not just "Ada" or "Lovelace". Spec 6.4 now says so.
+- **Fixes from the build review** (listed in `docs/STATUS.md`):
+  - A deal's links are only checked when the organization or main contact changes. An unchanged main contact is kept, even when the deal's organization was deleted (C6) or the contact has moved to another organization. The deal form lists that contact so it can be seen and cleared.
+  - Bad numbers and non-text names get a 422 rather than a 500. A deal's value is capped at $1,000,000,000,000.
+  - Mark done and deleting an activity show a message when they fail.
+  - After a drop, the board keeps its drag layout until the cache has the move, so the card doesn't flick back. A failed save puts back only that card.
+  - With no deals, the dashboard's revenue panel shows "No deals yet" and a New deal button in place of the chart.
+- **Fixes from the second build review** (listed in `docs/STATUS.md`):
+  - Record IDs above SQLite's largest integer are refused before they reach the database: a 404 in the URL, and a "doesn't exist" field error (422) in a body. The check is `can_exist` in `services/records.py`, used by every lookup.
+  - The dashboard sends `expected_this_month`, the expected revenue of open deals closing from today to the end of the month. The chart adds it to this month's point, where the dashed line starts, and the tooltip shows it as "Still expected". Spec S14 now says so.
+  - Clicking outside a dialog no longer closes it. Only Escape, Cancel and the close button do (spec 6.5).
+  - The two `PRAGMA` statements in `db.py` are the one allowed use of raw SQL. Spec 6.2 now says so.
+  - The Won and Lost column headers keep "won" and "lost" in place of expected revenue. Spec FR19 and 6.6 now say so.
+
+Everything else in sections 1–4 was built as planned: the phase order, the file list, the business rules, and the test list in section 4 (a few tests were added beyond the list — e.g. `test_health.py`, extra move-ordering cases — but nothing in the plan's list was dropped).
