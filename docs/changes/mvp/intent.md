@@ -1,5 +1,7 @@
 # Intent: the Accountable MVP
 
+> A record of the MVP, which is built. `docs/spec.md` describes the product as it stands and is the authority where the two differ. This file is otherwise as it was, so `docs/intent.md` and `docs/plan.md` below mean the files in this folder.
+
 ## Problem
 
 A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.

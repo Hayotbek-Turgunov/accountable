@@ -1,4 +1,4 @@
-The MVP is built, following `docs/plan.md`. `npm test` passes (101 backend, 21 frontend, 33 end-to-end), and Claude has walked through the app end to end in Chrome. The dashboard has been measured against mockup B at 1440px and lines up with it. Screenshots are in `.playwright-mcp/compare/`. It's waiting for the product owner's own check (D21).
+The MVP is built, following `docs/changes/mvp/plan.md`. `npm test` passes (101 backend, 21 frontend, 33 end-to-end), and Claude has walked through the app end to end in Chrome. The dashboard has been measured against mockup B at 1440px and lines up with it. Screenshots are in `.playwright-mcp/compare/`. It's waiting for the product owner's own check (D21).
 
 ## How to run it
 
@@ -16,7 +16,7 @@ Your data lives in `data/accountable.db` (git-ignored). To keep a copy, copy tha
 
 ## Review of the build (2026-12-23)
 
-A review against `docs/REVIEW.md` found these. All are fixed (see `docs/plan.md` section 5), and `npm test` passes. New tests cover 1, 2, 5 and the board's rollback in 4. The error messages in 3 and the end of the flicker in 4 have no automated test.
+A review against `docs/REVIEW.md` found these. All are fixed (see `docs/changes/mvp/plan.md` section 5), and `npm test` passes. New tests cover 1, 2, 5 and the board's rollback in 4. The error messages in 3 and the end of the flicker in 4 have no automated test.
 
 **Important**
 
@@ -36,13 +36,13 @@ A review against `docs/REVIEW.md` found these. All are fixed (see `docs/plan.md`
 8. `.mcp.json` runs `@playwright/mcp@latest` rather than a pinned version.
 9. Contacts search also matches the full name, which spec 6.4 doesn't mention.
 
-How each was settled: 6 by switching the code to `en-US`; 7 and 9 by recording them in `docs/plan.md` (and spec 6.4 for 9) rather than changing the code; 8 by pinning `@playwright/mcp@0.0.88`.
+How each was settled: 6 by switching the code to `en-US`; 7 and 9 by recording them in `docs/changes/mvp/plan.md` (and spec 6.4 for 9) rather than changing the code; 8 by pinning `@playwright/mcp@0.0.88`.
 
 A rerun of `npm test` also turned up a flaky end-to-end check in `pipeline.spec.ts`: it read the board's cards straight after loading the page, before they had arrived. It now waits for them.
 
 ## Second review of the build (2026-12-24)
 
-A second review against `docs/REVIEW.md` found no Important issues. It found these. All are fixed (see `docs/plan.md` section 5), and `npm test` passes. New tests cover 1 (`test_ids.py`), 2 (`test_dashboard.py`) and 3 (`Modal.test.tsx`). 4 and 5 were settled in the docs: spec 6.2 now allows the two `PRAGMA` statements, and spec FR19 and 6.6 now describe the Won and Lost headers as built.
+A second review against `docs/REVIEW.md` found no Important issues. It found these. All are fixed (see `docs/changes/mvp/plan.md` section 5), and `npm test` passes. New tests cover 1 (`test_ids.py`), 2 (`test_dashboard.py`) and 3 (`Modal.test.tsx`). 4 and 5 were settled in the docs: spec 6.2 now allows the two `PRAGMA` statements, and spec FR19 and 6.6 now describe the Won and Lost headers as built.
 
 **Minor**
 
@@ -54,3 +54,7 @@ A second review against `docs/REVIEW.md` found no Important issues. It found the
 
 4. `backend/app/db.py` turns on SQLite foreign keys and WAL with `PRAGMA` strings, which is raw SQL. TECH_STACK.md and spec 6.2 say no raw SQL, and this exception isn't written down.
 5. The Won and Lost column headers on the board show "won" or "lost" where spec 6.6 says each column shows its expected revenue.
+
+## Docs reorganized (2026-12-24)
+
+`docs/spec.md` now describes the whole product as it stands and is the authority on it. The MVP's intent and plan moved to `docs/changes/mvp/`, and each later change gets its own folder in `docs/changes/`. The spec kept its requirement IDs and the numbers of sections 5 and 6, since code comments cite them. No code changed.

@@ -1,5 +1,7 @@
 # Plan: building the Accountable MVP
 
+> A record of the MVP, which is built. `docs/spec.md` describes the product as it stands and is the authority where the two differ. This file is otherwise as it was, so `docs/intent.md` and `docs/plan.md` below mean the files in this folder.
+
 This plan builds what `docs/spec.md` describes, for the intent in `docs/intent.md`. The stack is in `docs/TECH_STACK.md`.
 
 - **Precedence:** where they disagree, the intent comes first, then the spec, then this plan.
