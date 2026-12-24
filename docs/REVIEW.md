@@ -7,6 +7,7 @@ Every change is reviewed against this policy before it merges. The reviewer repo
 Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
+- **Tests and fixes:** each new test would fail without the change it covers. Undo the change in a scratch copy to check any you doubt. A fix or a check covers every place the problem can occur, not only the one where it was found.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
 - **Not in spec.md:** flag any code that does something `docs/spec.md` doesn't describe.

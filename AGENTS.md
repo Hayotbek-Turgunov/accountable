@@ -12,6 +12,10 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+## When the build differs from the plan
+
+If what you build differs from the current change's `plan.md` or from `docs/spec.md`, even for the better, update that document in the same change and say so in your reply. If it goes against `intent.md`, such as touching a part it says won't change, ask the user first.
+
 ## Testing
 
 `npm test` runs every test suite — backend (pytest), frontend (Vitest) and end-to-end (Playwright) — in that order with `&&`, so it stops and fails at the first suite with a failure. Run it before considering any change done. It uses its own database (`ACCOUNTABLE_DB`), so it never touches `data/accountable.db`.
