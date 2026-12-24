@@ -27,3 +27,7 @@ Update `docs/STATUS.md` when you finish a piece of work
 - Git, `lefthook.yml` (installed by `npm install`): the pre-commit hook formats the staged files, then runs lint, types and gitleaks on what is staged. It skips the tests, so run `npm run check` yourself before you push.
 - Claude Code, `.claude/settings.json`: when a turn ends, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick` and sends a failure back to the agent. It blocks once per turn, then lets the agent stop. It skips the run if nothing changed since the last pass.
 - Claude Code: `.claude/hooks/block-env-edits.mjs` refuses edits to `.env` and `.env.*` (not `.env.example`), through the edit tools and, as a best effort, through Bash commands that write to them.
+
+## Improving the harness
+
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
