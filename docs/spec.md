@@ -108,6 +108,7 @@ The app was built on the recommendation for each of these. No separate answer fr
 - **C14. Dark panels sit close to the page color.** Black panels on `#04232E` are only 1.29:1 apart, and the rail's Midnight on that page is 1.35:1. Panels have no outline, so the layers read by a small difference in darkness. It follows the brand, and the product owner checks it by eye (NFR10).
 - **C15. Won and New share a color in dark mode.** Midnight, the Won color, can't be seen on black, so Won follows D37 and uses Sea Green on its chip, which is also New's color. The chips still differ (Won is solid, New is a tint), and the Won stage dot uses Sea Mist instead (6.7).
 - **C16. Small text in dark mode uses lighter shades of the brand colors**, as C7 does the other way round. Cerulean `#118AB2` is 4.13:1 on the dark page and Raspberry `#EF476F` is 4.51:1, so links and error text use lighter ones. Fills behind white text keep the light-mode shades (6.7).
+- **C17. Light mode has small text under 4.5:1.** Secondary text (ink at 65%) is 4.25:1 on a white panel, and the Sea Green and Marigold chips are 4.36:1 and 4.24:1. This dates from the MVP, and the dark mode change left light mode as it was. Dark mode meets the rule everywhere.
 
 ### 4.3 Made by Claude during the MVP and dark mode
 
@@ -121,7 +122,9 @@ The app was built on the recommendation for each of these. No separate answer fr
 - **S30.** The rail stays Midnight in both modes. Its Sea Mist text and Sea Green icon already suit a dark page.
 - **S31.** The toggle is labelled with the mode it switches to: "Dark" in light mode and "Light" in dark mode.
 - **S32.** Dark mode has no shadows on panels and cards, since they can't be seen on black. Dialogs and a card being dragged keep theirs.
-- **S33.** The theme is saved under the key `accountable-theme` and a script in `index.html` applies it before the app loads, so there's no flash of light mode on reload.
+- **S33.** The theme is saved under the key `accountable-theme` and a script in `index.html` applies it before the app loads. `index.html` also links the stylesheets itself, so the first paint already has the right page color and a reload doesn't flash white.
+- **S34.** Messages and the chart's tooltip stay Midnight with white text in both modes, like the rail. A message about an error stays Raspberry.
+- **S35.** In dark mode the page behind a dialog fades almost to the page color, so a black dialog stands out from the black panels under it.
 
 ---
 
@@ -203,7 +206,7 @@ The app was built on the recommendation for each of these. No separate answer fr
 - **NFR4. Scale:** stays responsive with hundreds of records of each kind. Every screen should load in under a second on a normal laptop.
 - **NFR5. Browser and screen:** Google Chrome, in light and dark mode, designed for laptop and desktop screens from 1280px wide and still usable at 1024px.
 - **NFR6. Brand:** follows the brand skill: fonts, colors, light and dark surfaces, no single-edge borders, gradients used sparingly, plain wording, and money always shown with its currency. The brand comes before general design guidance.
-- **NFR7. Readability:** small text meets a 4.5:1 contrast ratio in both modes (C7, C16).
+- **NFR7. Readability:** small text meets a 4.5:1 contrast ratio in both modes (C7, C16), apart from the light mode cases in C17.
 - **NFR8. Quality:** no errors in the browser console on any screen. `npm test` passes.
 - **NFR9. Test isolation:** tests use their own databases and never change the user's data.
 - **NFR10. Acceptance:** Claude checks the app end to end in Chrome, screen by screen and in both modes, and the product owner then confirms (D21, D32).
@@ -233,49 +236,49 @@ Every table has `id` (integer primary key), `created_at` and `updated_at`. Dates
 
 **organizations**
 
-| Field | Type | Rules |
-|---|---|---|
-| name | text | required |
-| website | text | optional |
+| Field    | Type | Rules               |
+| -------- | ---- | ------------------- |
+| name     | text | required            |
+| website  | text | optional            |
 | industry | text | optional, free text |
-| notes | text | optional |
+| notes    | text | optional            |
 
 **contacts**
 
-| Field | Type | Rules |
-|---|---|---|
-| first_name | text | required |
-| last_name | text | optional |
-| email | text | optional, valid format if given |
-| phone | text | optional |
-| job_title | text | optional |
+| Field           | Type             | Rules                                                          |
+| --------------- | ---------------- | -------------------------------------------------------------- |
+| first_name      | text             | required                                                       |
+| last_name       | text             | optional                                                       |
+| email           | text             | optional, valid format if given                                |
+| phone           | text             | optional                                                       |
+| job_title       | text             | optional                                                       |
 | organization_id | FK organizations | required on create; set to null if the organization is deleted |
-| status | enum | `lead`, `qualified`, `customer`; default `lead` |
+| status          | enum             | `lead`, `qualified`, `customer`; default `lead`                |
 
 **deals**
 
-| Field | Type | Rules |
-|---|---|---|
-| name | text | required |
-| organization_id | FK organizations | required on create; set to null if the organization is deleted |
-| contact_id | FK contacts | main contact, optional; set to null if the contact is deleted |
-| stage | enum | `new`, `qualified`, `proposal`, `negotiation`, `won`, `lost`; default `new` |
-| value | integer | whole US dollars, 0 to 1,000,000,000,000; default 0 |
-| probability | integer | 0 to 100 |
-| close_date | date | optional; expected while open, actual once won |
-| position | integer | order within its pipeline column, from 0 |
+| Field           | Type             | Rules                                                                       |
+| --------------- | ---------------- | --------------------------------------------------------------------------- |
+| name            | text             | required                                                                    |
+| organization_id | FK organizations | required on create; set to null if the organization is deleted              |
+| contact_id      | FK contacts      | main contact, optional; set to null if the contact is deleted               |
+| stage           | enum             | `new`, `qualified`, `proposal`, `negotiation`, `won`, `lost`; default `new` |
+| value           | integer          | whole US dollars, 0 to 1,000,000,000,000; default 0                         |
+| probability     | integer          | 0 to 100                                                                    |
+| close_date      | date             | optional; expected while open, actual once won                              |
+| position        | integer          | order within its pipeline column, from 0                                    |
 
 **activities**
 
-| Field | Type | Rules |
-|---|---|---|
-| type | enum | `note`, `call`, `email`, or `stage_change` (system only) |
-| contact_id | FK contacts | exactly one of `contact_id` and `deal_id` is set; deleted with its contact |
-| deal_id | FK deals | deleted with its deal |
-| description | text | required |
-| occurred_at | date-time | default now |
-| follow_up_date | date | optional |
-| done | boolean | default false |
+| Field          | Type        | Rules                                                                      |
+| -------------- | ----------- | -------------------------------------------------------------------------- |
+| type           | enum        | `note`, `call`, `email`, or `stage_change` (system only)                   |
+| contact_id     | FK contacts | exactly one of `contact_id` and `deal_id` is set; deleted with its contact |
+| deal_id        | FK deals    | deleted with its deal                                                      |
+| description    | text        | required                                                                   |
+| occurred_at    | date-time   | default now                                                                |
+| follow_up_date | date        | optional                                                                   |
+| done           | boolean     | default false                                                              |
 
 There are indexes on every foreign key, on `deals.stage` and on `activities.follow_up_date`. The enums and ranges are checked by the backend, not by the database.
 
@@ -301,14 +304,15 @@ There are indexes on every foreign key, on `deals.stage` and on `activities.foll
 - **Pipeline order:** each column is ordered by `position`. A move takes a stage and an index, places the card there and renumbers both columns with no gaps.
 - **Deleting:** every delete asks first, names the record, says what happens to linked records and adds "This can't be undone."
 
-  | Record deleted | Dialog text | What happens |
-  |---|---|---|
-  | Organization | "Its 4 contacts and 3 deals will be kept, no longer linked to an organization." | Their `organization_id` becomes null. |
-  | Contact | "Their 6 activities will be deleted. 2 deals will keep going without a main contact." | The activities are deleted, and the deals' `contact_id` becomes null. |
-  | Deal | "Its 5 activities will be deleted." | The activities are deleted, and its column closes the gap. |
-  | Activity | "This activity will be deleted." | |
+  | Record deleted | Dialog text                                                                           | What happens                                                          |
+  | -------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+  | Organization   | "Its 4 contacts and 3 deals will be kept, no longer linked to an organization."       | Their `organization_id` becomes null.                                 |
+  | Contact        | "Their 6 activities will be deleted. 2 deals will keep going without a main contact." | The activities are deleted, and the deals' `contact_id` becomes null. |
+  | Deal           | "Its 5 activities will be deleted."                                                   | The activities are deleted, and its column closes the gap.            |
+  | Activity       | "This activity will be deleted."                                                      |                                                                       |
 
   With nothing linked, the text says so, such as "It has no contacts or deals."
+
 - **Timelines:** all newest first, by `occurred_at`, and built when asked for.
   - Deal: its own activities.
   - Contact: their own activities, plus those on deals where they're the main contact (C10).
@@ -321,19 +325,19 @@ There are indexes on every foreign key, on `deals.stage` and on `activities.foll
 
 FastAPI under `/api`, JSON in and out.
 
-| Method and path | Purpose |
-|---|---|
-| `GET /api/health` | says the backend is up |
-| `GET /api/organizations?q=` | list, with contact count, open deal count and open pipeline value |
-| `POST /api/organizations` and `GET/PATCH/DELETE /api/organizations/{id}` | CRUD; GET includes contacts, deals and the combined timeline |
-| `GET /api/{organizations,contacts,deals}/{id}/delete-impact` | counts for the delete dialog |
-| `GET /api/contacts?q=&status=` | list, with organization name |
-| `POST /api/contacts` and `GET/PATCH/DELETE /api/contacts/{id}` | CRUD; GET includes organization name, deals and timeline |
-| `GET /api/deals?q=&stage=` | list, with organization and contact names, expected revenue and a `late` flag |
-| `POST /api/deals` and `GET/PATCH/DELETE /api/deals/{id}` | CRUD; GET includes the timeline |
-| `POST /api/deals/{id}/move` | body `{stage, index}`; applies the stage rules and reorders |
-| `POST /api/activities` and `PATCH/DELETE /api/activities/{id}` | log, edit, mark done and delete |
-| `GET /api/dashboard` | every dashboard figure in one response |
+| Method and path                                                          | Purpose                                                                       |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `GET /api/health`                                                        | says the backend is up                                                        |
+| `GET /api/organizations?q=`                                              | list, with contact count, open deal count and open pipeline value             |
+| `POST /api/organizations` and `GET/PATCH/DELETE /api/organizations/{id}` | CRUD; GET includes contacts, deals and the combined timeline                  |
+| `GET /api/{organizations,contacts,deals}/{id}/delete-impact`             | counts for the delete dialog                                                  |
+| `GET /api/contacts?q=&status=`                                           | list, with organization name                                                  |
+| `POST /api/contacts` and `GET/PATCH/DELETE /api/contacts/{id}`           | CRUD; GET includes organization name, deals and timeline                      |
+| `GET /api/deals?q=&stage=`                                               | list, with organization and contact names, expected revenue and a `late` flag |
+| `POST /api/deals` and `GET/PATCH/DELETE /api/deals/{id}`                 | CRUD; GET includes the timeline                                               |
+| `POST /api/deals/{id}/move`                                              | body `{stage, index}`; applies the stage rules and reorders                   |
+| `POST /api/activities` and `PATCH/DELETE /api/activities/{id}`           | log, edit, mark done and delete                                               |
+| `GET /api/dashboard`                                                     | every dashboard figure in one response                                        |
 
 - **Search** (`q`) is case-insensitive and matches any part of:
   - organizations: name, website and industry
@@ -358,7 +362,7 @@ FastAPI under `/api`, JSON in and out.
 - **Page header:** a small context line above the title on the left, and buttons on the right.
   - The context line is the date on the dashboard, a count or short description on the tables and the pipeline, and a link back to the table on record pages.
   - The main button is Midnight with white text, and any others beside it are white. In dark mode the main button is Sea Green with Midnight text (D37) and the others are black.
-  - The dashboard's title has an Instrument Serif italic accent: "Sales at a *glance*".
+  - The dashboard's title has an Instrument Serif italic accent: "Sales at a _glance_".
 - **Routes:** `/`, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`, and a "Page not found" page for anything else.
 - **Forms:** open in a dialog. Saving closes it, updates the screen and shows a short message ("Deal saved"). Escape, Cancel or the close button closes it without saving. A click outside doesn't, so a stray click can't lose what was typed.
 - **Messages:** appear briefly at the bottom right. A failed action shows its error there, or in the form if one is open.
@@ -419,34 +423,34 @@ Details take the left third and the timeline the right two thirds. The header ha
   - Instrument Serif italic for the occasional accent, such as empty-state lines.
   - JetBrains Mono for money, percentages, counts and dates in tables and figures.
 - **Themes:** light is the default. The colors that differ in dark mode are set twice in `frontend/src/styles/tokens.css`: on `:root` for light and on `[data-theme="dark"]` for dark. Components, charts and dialogs take every color from these tokens, with none written in by hand. The dark set also turns on `color-scheme: dark`, so scrollbars and native pickers follow.
-- **Color tokens** (`frontend/src/styles/tokens.css`). Where a row has one value, it's the same in both modes. Ratios are the lowest on the page or a panel.
+- **Color tokens** (`frontend/src/styles/tokens.css`). Where a row has one value, it's the same in both modes. Light ratios are on a white panel. Dark ratios are the lowest of the page and a panel.
 
-  | Token | Light | Dark | Use |
-  |---|---|---|---|
-  | page | `#F0F4F5` | `#04232E` | page background, inputs, cards inside panels |
-  | panel | `#FFFFFF` | `#000000` | panels, board cards, dialogs |
-  | midnight | `#073B4C` | `#073B4C` | the rail and the revenue won card on the dashboard |
-  | ink | `#073B4C` | `#CDD8DB` | text and icons (11.24:1 in dark) |
-  | ink-muted | ink at 65% | ink at 65% | secondary text, table headings (5.51:1 in dark) |
-  | ink tints | ink at a few percent | ink at a few percent, a little stronger | hover rows, track backgrounds, chip backgrounds |
-  | action | `#073B4C` | `#06D6A0` | main buttons and the Won chip |
-  | on-action | `#FFFFFF` | `#073B4C` | text on main buttons (6.40:1 in dark) |
-  | on-won | `#CDD8DB` | `#073B4C` | text on the Won chip |
-  | sea-green | `#06D6A0` | same | brand mark, active icon, chart series, fills |
-  | sea-green-text | `#04805F` | `#06D6A0` | Sea Green as small text (4.93:1 in light, 8.66:1 in dark) |
-  | marigold | `#FFC145` | same | second series, fills |
-  | marigold-text | `#9A6A00` | `#FFC145` | Marigold as small text (4.73:1 in light, 10.09:1 in dark) |
-  | coral | `#F78C6B` | same | third series, fills |
-  | coral-text | `#A8482A` | `#F78C6B` | Coral as small text (6.94:1 in dark) |
-  | cerulean | `#118AB2` | same | chart series, email icon |
-  | cerulean-strong | `#0B6E8F` | `#4DB8DB` | links, small text and focus rings (5.77:1 in light, 7.16:1 in dark) |
-  | cerulean-fill | `#0B6E8F` | `#0B6E8F` | fills behind white text (5.77:1) |
-  | raspberry | `#EF476F` | same | the brand's alert color, used as a tint |
-  | raspberry-strong | `#C9244D` | `#FF6B8A` | error messages and alert text (5.46:1 in light, 6.01:1 in dark) |
-  | raspberry-fill | `#C9244D` | `#C9244D` | delete buttons, with white text (5.46:1) |
-  | sea-mist | `#CDD8DB` | same | text on Midnight |
-  | lost | `#C3CED2` | `#6B7D84` | the Lost stage's dot (4.89:1 in dark) |
-  | stage-won | `#073B4C` | `#CDD8DB` | the Won stage's dot and accents |
+  | Token            | Light                | Dark                                    | Use                                                                 |
+  | ---------------- | -------------------- | --------------------------------------- | ------------------------------------------------------------------- |
+  | page             | `#F0F4F5`            | `#04232E`                               | page background, inputs, cards inside panels                        |
+  | panel            | `#FFFFFF`            | `#000000`                               | panels, board cards, dialogs                                        |
+  | midnight         | `#073B4C`            | `#073B4C`                               | the rail, messages, the chart's tooltip and the revenue won card (S34) |
+  | ink              | `#073B4C`            | `#CDD8DB`                               | text and icons (11.24:1 in dark)                                    |
+  | ink-muted        | ink at 65%           | ink at 65%                              | secondary text, table headings (5.51:1 in dark)                     |
+  | ink tints        | ink at a few percent | ink at a few percent, a little stronger | hover rows, track backgrounds, chip backgrounds                     |
+  | action           | `#073B4C`            | `#06D6A0`                               | main buttons and the Won chip                                       |
+  | on-action        | `#FFFFFF`            | `#073B4C`                               | text on main buttons (6.40:1 in dark)                               |
+  | on-won           | `#CDD8DB`            | `#073B4C`                               | text on the Won chip                                                |
+  | sea-green        | `#06D6A0`            | same                                    | brand mark, active icon, chart series, fills                        |
+  | sea-green-text   | `#04805F`            | `#06D6A0`                               | Sea Green as small text (4.93:1 in light, 8.66:1 in dark)           |
+  | marigold         | `#FFC145`            | same                                    | second series, fills                                                |
+  | marigold-text    | `#9A6A00`            | `#FFC145`                               | Marigold as small text (4.73:1 in light, 10.09:1 in dark)           |
+  | coral            | `#F78C6B`            | same                                    | third series, fills                                                 |
+  | coral-text       | `#A8482A`            | `#F78C6B`                               | Coral as small text (6.94:1 in dark)                                |
+  | cerulean         | `#118AB2`            | same                                    | chart series, email icon                                            |
+  | cerulean-strong  | `#0B6E8F`            | `#4DB8DB`                               | links, small text and focus rings (5.77:1 in light, 7.16:1 in dark) |
+  | cerulean-fill    | `#0B6E8F`            | `#0B6E8F`                               | fills behind white text (5.77:1)                                    |
+  | raspberry        | `#EF476F`            | same                                    | the brand's alert color, used as a tint                             |
+  | raspberry-strong | `#C9244D`            | `#FF6B8A`                               | error messages and alert text (5.46:1 in light, 6.01:1 in dark)     |
+  | raspberry-fill   | `#C9244D`            | `#C9244D`                               | delete buttons, with white text (5.46:1)                            |
+  | sea-mist         | `#CDD8DB`            | same                                    | text on Midnight                                                    |
+  | lost             | `#C3CED2`            | `#6B7D84`                               | the Lost stage's dot (3.81:1 in dark)                               |
+  | stage-won        | `#073B4C`            | `#CDD8DB`                               | the Won stage's dot and accents                                     |
 
 - **Stage colors** (S18, C15): New Sea Green, Qualified Marigold, Proposal Coral, Negotiation strong Cerulean, Won Midnight (Sea Mist in dark mode), Lost light grey (a darker grey in dark mode).
 - **Status colors:** Lead Marigold, Qualified Cerulean, Customer Sea Green.
@@ -476,20 +480,20 @@ Chips are pills with a light tint of their color, sized as in C9. The text is a 
 
 **Commands**
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | installs what's missing (C8), then starts the backend on 8000 and the frontend on 5173 |
-| `npm run seed` | applies missing migrations, then replaces all data with fresh sample data |
-| `npm run empty` | applies missing migrations, then deletes every record |
-| `npm test` | runs the pytest, Vitest and Playwright suites in that order, and stops at the first that fails |
+| Command         | What it does                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| `npm run dev`   | installs what's missing (C8), then starts the backend on 8000 and the frontend on 5173         |
+| `npm run seed`  | applies missing migrations, then replaces all data with fresh sample data                      |
+| `npm run empty` | applies missing migrations, then deletes every record                                          |
+| `npm test`      | runs the pytest, Vitest and Playwright suites in that order, and stops at the first that fails |
 
 `npm run seed` and `npm run empty` don't ask before they delete.
 
 ### 6.11 Testing
 
 - **Backend (pytest):** migrations, validation, the business rules in 6.3, move ordering, timelines, deletes, the dashboard figures and the sample data. Each test gets its own temporary database and a fixed date.
-- **Frontend (Vitest):** formatting, stage rules and totals, and the shared components with logic, such as the table, the dialogs and the board's rollback. Also the theme setting (reading, saving and applying it) and the contrast of every small-text token pair in both modes (NFR7).
-- **End to end (Playwright with the installed Google Chrome):** what a user does in each section, including dragging, refreshing and starting from an empty CRM. One test switches to dark mode with the toggle, checks that the page changes, reloads, and checks that dark mode is still on. Every test fails if the browser console shows an error.
+- **Frontend (Vitest):** formatting, stage rules and totals, and the shared components with logic, such as the table, the dialogs and the board's rollback. Also the theme setting (reading, saving and applying it) and the contrast of the small-text token pairs in both modes (NFR7, C17). It also checks that no color is written outside `tokens.css`, and that the table in 6.7 matches it.
+- **End to end (Playwright with the installed Google Chrome):** what a user does in each section, including dragging, refreshing and starting from an empty CRM. One test switches to dark mode with the toggle, checks that the page changes, reloads, and checks that dark mode is still on. Another holds the app back during a reload, to check that the first paint is already dark. Every test fails if the browser console shows an error.
 - **Isolation:** the end-to-end tests start their own servers, on ports 8100 and 5180, and 8101 and 5181 for the empty CRM. Their databases are set with `ACCOUNTABLE_DB`, so they never touch the user's data or a running `npm run dev`.
 
 ### 6.12 Done means

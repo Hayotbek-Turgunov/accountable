@@ -21,14 +21,14 @@ export const DEFAULT_PROBABILITY: Record<Stage, number> = {
   lost: 0,
 };
 
-/** Fill color for dots, bars and chart parts (S18). Negotiation uses the strong Cerulean behind white text (C7). */
+/** Fill color for dots, bars and chart parts (S18). Negotiation uses the Cerulean made for white text (C7). */
 export const STAGE_COLORS: Record<Stage, string> = {
-  new: "#06D6A0",
-  qualified: "#FFC145",
-  proposal: "#F78C6B",
-  negotiation: "#0B6E8F",
-  won: "#073B4C",
-  lost: "#C3CED2",
+  new: "var(--sea-green)",
+  qualified: "var(--marigold)",
+  proposal: "var(--coral)",
+  negotiation: "var(--cerulean-fill)",
+  won: "var(--stage-won)",
+  lost: "var(--lost)",
 };
 
 /** The chip style for each stage. */

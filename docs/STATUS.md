@@ -1,5 +1,13 @@
 The MVP is built, following `docs/changes/mvp/plan.md`. `npm test` passes (101 backend, 250 frontend, 33 end-to-end), and Claude has walked through the app end to end in Chrome. The dashboard has been measured against mockup B at 1440px and lines up with it. Screenshots are in `.playwright-mcp/compare/`. It's waiting for the product owner's own check (D21).
 
+## Dark mode (branch `dark-mode`)
+
+Built, following `docs/changes/dark-mode/plan.md`, and waiting for the product owner's own check (D21). A toggle at the bottom of the rail switches between light and dark, and the browser remembers the choice. `npm run check` passes (101 backend, 321 frontend, 42 end-to-end).
+
+- Light mode is unchanged: the colors and position of every element matched the version before, across 42 screens and states.
+- Screenshots of the dashboard and the pipeline in both modes are in `docs/changes/dark-mode/`.
+- To decide: light mode has a few small texts just under the 4.5:1 contrast rule, dating from the MVP (C17 in the spec).
+
 ## How to run it
 
 1. Install [Node.js](https://nodejs.org) (20 or later) and [uv](https://docs.astral.sh/uv/).

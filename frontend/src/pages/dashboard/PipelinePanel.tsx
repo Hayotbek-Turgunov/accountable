@@ -28,7 +28,7 @@ export function PipelinePanel({ data, onAdd }: { data: Dashboard; onAdd: () => v
                   style={{
                     flex: s.value,
                     background: STAGE_COLORS[s.stage],
-                    color: s.stage === "negotiation" ? "#fff" : undefined,
+                    color: s.stage === "negotiation" ? "var(--white)" : undefined,
                   }}
                   title={`${STAGE_LABELS[s.stage]}: ${money(s.value)} (${share}%)`}
                 >

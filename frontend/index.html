@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Accountable</title>
+    <script>
+      // Before the first paint, so a reload in dark mode doesn't flash light. The key matches src/lib/theme.ts.
+      try {
+        if (localStorage.getItem("accountable-theme") === "dark") document.documentElement.dataset.theme = "dark";
+      } catch {
+        // Without localStorage the app stays light.
+      }
+    </script>
+    <!-- Linked here, not imported in main.tsx, so the first paint already has the page color. -->
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/global.css" />
   </head>
   <body>
     <div id="root"></div>

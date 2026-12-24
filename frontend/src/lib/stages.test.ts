@@ -1,8 +1,23 @@
 import { deal } from "../test/factories";
-import { boardTotals, columnTotals, DEFAULT_PROBABILITY, groupByStage, moveDeal, STAGE_LABELS, STAGES } from "./stages";
+import {
+  boardTotals,
+  columnTotals,
+  DEFAULT_PROBABILITY,
+  groupByStage,
+  moveDeal,
+  STAGE_COLORS,
+  STAGE_LABELS,
+  STAGES,
+} from "./stages";
 
 test("stage order and labels", () => {
   expect(STAGES.map((s) => STAGE_LABELS[s])).toEqual(["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]);
+});
+
+test("stage colors are tokens, so they follow the mode", () => {
+  for (const stage of STAGES) expect(STAGE_COLORS[stage]).toMatch(/^var\(--[a-z-]+\)$/);
+  expect(STAGE_COLORS.won).toBe("var(--stage-won)");
+  expect(STAGE_COLORS.lost).toBe("var(--lost)");
 });
 
 test("default probabilities", () => {

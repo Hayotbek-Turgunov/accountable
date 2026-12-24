@@ -7,6 +7,25 @@
   --ink-faint: rgba(7, 59, 76, 0.07);
   --ink-line: rgba(7, 59, 76, 0.12);
   --hover: rgba(7, 59, 76, 0.035);
+  --panel-hover: #f7fafa;
+  --page-hover: #e6eced;
+  --card-hover: #ffffff;
+  --column: rgba(7, 59, 76, 0.045);
+  --box-line: rgba(7, 59, 76, 0.28);
+  --scrim: rgba(4, 35, 46, 0.42);
+
+  /* Midnight surfaces, the same in both modes: the rail, messages, the chart tooltip, the revenue won card (S30, S34) */
+  --midnight: #073b4c;
+  --midnight-hover: #0a4c61;
+  --rail-hover: rgba(205, 216, 219, 0.06);
+  --rail-active: rgba(205, 216, 219, 0.12);
+  --white: #ffffff;
+
+  /* Main buttons and the Won chip (D37) */
+  --action: #073b4c;
+  --action-hover: #0a4c61;
+  --on-action: #ffffff;
+  --on-won: #cdd8db;
 
   /* Brand colors, and the darker shades used for small text (C7) */
   --sea-green: #06d6a0;
@@ -17,10 +36,30 @@
   --coral-text: #a8482a;
   --cerulean: #118ab2;
   --cerulean-strong: #0b6e8f;
+  --cerulean-fill: #0b6e8f;
   --raspberry: #ef476f;
   --raspberry-strong: #c9244d;
+  --raspberry-fill: #c9244d;
+  --raspberry-fill-hover: #ad1d41;
   --sea-mist: #cdd8db;
   --lost: #c3ced2;
+  --stage-won: #073b4c;
+
+  /* Light washes of the colors: chips, alerts and hovers */
+  --sea-green-tint: rgba(6, 214, 160, 0.16);
+  --marigold-tint: rgba(255, 193, 69, 0.22);
+  --coral-tint: rgba(247, 140, 107, 0.2);
+  --cerulean-tint: rgba(17, 138, 178, 0.13);
+  --raspberry-tint: rgba(239, 71, 111, 0.13);
+  --lost-tint: rgba(7, 59, 76, 0.08);
+  --danger-hover: rgba(239, 71, 111, 0.1);
+  --error-tint: rgba(239, 71, 111, 0.08);
+  --overdue-tint: rgba(239, 71, 111, 0.07);
+
+  /* Chart axes and pointer */
+  --chart-axis: rgba(7, 59, 76, 0.6);
+  --chart-cursor: rgba(7, 59, 76, 0.04);
+  --chart-ahead-opacity: 0.05;
 
   /* Shapes and spacing (spec 6.7, 6.13) */
   --radius-panel: 16px;
@@ -28,7 +67,10 @@
   --radius-control: 8px;
   --shadow-panel: 0 2px 20px rgba(7, 59, 76, 0.05);
   --shadow-card: 0 1px 3px rgba(7, 59, 76, 0.08), 0 4px 14px rgba(7, 59, 76, 0.05);
+  --shadow-card-hover: 0 2px 6px rgba(7, 59, 76, 0.12), 0 6px 18px rgba(7, 59, 76, 0.07);
+  --shadow-seg: 0 1px 3px rgba(7, 59, 76, 0.1);
   --shadow-lift: 0 10px 30px rgba(7, 59, 76, 0.18);
+  --shadow-dialog: 0 24px 64px rgba(4, 35, 46, 0.28);
   --gap-panel: 24px;
   --pad-panel: 28px;
 
@@ -40,4 +82,60 @@
   --font-sans: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Only what differs in dark mode (D36 to D38). Every name here also exists above. */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #04232e;
+  --panel: #000000;
+  --ink: #cdd8db;
+  --ink-muted: rgba(205, 216, 219, 0.65);
+  --ink-faint: rgba(205, 216, 219, 0.1);
+  --ink-line: rgba(205, 216, 219, 0.18);
+  --hover: rgba(205, 216, 219, 0.06);
+  --panel-hover: #0a1a20;
+  --page-hover: #0b3543;
+  --card-hover: #0a1a20;
+  --column: rgba(205, 216, 219, 0.05);
+  --box-line: rgba(205, 216, 219, 0.4);
+  /* Nearly opaque, so a black dialog stands out from the black panels behind it. */
+  --scrim: rgba(4, 35, 46, 0.86);
+
+  --action: #06d6a0;
+  --action-hover: #38e0b5;
+  --on-action: #073b4c;
+  --on-won: #073b4c;
+
+  /* Lighter shades for small text (C16) */
+  --sea-green-text: #06d6a0;
+  --marigold-text: #ffc145;
+  --coral-text: #f78c6b;
+  --cerulean-strong: #4db8db;
+  --raspberry-strong: #ff6b8a;
+  --lost: #6b7d84;
+  --stage-won: #cdd8db;
+
+  --sea-green-tint: rgba(6, 214, 160, 0.18);
+  --marigold-tint: rgba(255, 193, 69, 0.18);
+  --coral-tint: rgba(247, 140, 107, 0.2);
+  --cerulean-tint: rgba(17, 138, 178, 0.3);
+  --raspberry-tint: rgba(239, 71, 111, 0.22);
+  --lost-tint: rgba(107, 125, 132, 0.4);
+  --danger-hover: rgba(239, 71, 111, 0.22);
+  --error-tint: rgba(239, 71, 111, 0.16);
+  --overdue-tint: rgba(239, 71, 111, 0.16);
+
+  --chart-axis: rgba(205, 216, 219, 0.65);
+  --chart-cursor: rgba(205, 216, 219, 0.07);
+  --chart-ahead-opacity: 0.16;
+
+  /* Shadows can't be seen on black, so only what floats keeps one (S32) */
+  --shadow-panel: none;
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-seg: none;
+  --shadow-lift: 0 10px 30px rgba(0, 0, 0, 0.6);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.6);
 }

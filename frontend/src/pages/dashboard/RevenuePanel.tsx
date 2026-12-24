@@ -25,10 +25,10 @@ type Point = {
   forecast: boolean;
 };
 
-const SEA = "#06D6A0";
-const MARIGOLD = "#FFC145";
-const CERULEAN = "#118AB2";
-const INK_MUTED = "rgba(7,59,76,.6)";
+const SEA = "var(--sea-green)";
+const MARIGOLD = "var(--marigold)";
+const CERULEAN = "var(--cerulean)";
+const AXIS = "var(--chart-axis)";
 
 function monthName(key: string) {
   const d = parseDate(key);
@@ -184,18 +184,18 @@ export function RevenuePanel({ data, onAdd }: { data: Dashboard; onAdd: () => vo
             <div style={{ height: 320 }} data-testid="revenue-chart">
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <ComposedChart data={points} margin={{ top: 10, right: 4, bottom: 0, left: 0 }}>
-                  <CartesianGrid vertical={false} stroke="rgba(7,59,76,.07)" />
+                  <CartesianGrid vertical={false} stroke="var(--ink-faint)" />
                   <ReferenceArea
                     yAxisId="money"
                     x1={points.find((p) => p.forecast)?.key}
                     x2={points[points.length - 1]?.key}
                     fill={CERULEAN}
-                    fillOpacity={0.05}
+                    fillOpacity="var(--chart-ahead-opacity)"
                     stroke="none"
                     label={{
                       value: "Next 6 months",
                       position: "insideTopLeft",
-                      fill: "#0B6E8F",
+                      fill: "var(--cerulean-strong)",
                       fontSize: 11,
                       fontWeight: 600,
                     }}
@@ -203,7 +203,7 @@ export function RevenuePanel({ data, onAdd }: { data: Dashboard; onAdd: () => vo
                   <XAxis
                     dataKey="key"
                     tickFormatter={(key: string) => points.find((p) => p.key === key)?.label ?? ""}
-                    tick={{ fill: INK_MUTED, fontSize: 11 }}
+                    tick={{ fill: AXIS, fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                     interval={0}
@@ -212,7 +212,7 @@ export function RevenuePanel({ data, onAdd }: { data: Dashboard; onAdd: () => vo
                   <YAxis
                     yAxisId="money"
                     tickFormatter={shortMoney}
-                    tick={{ fill: INK_MUTED, fontSize: 11 }}
+                    tick={{ fill: AXIS, fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                     width={52}
@@ -222,13 +222,13 @@ export function RevenuePanel({ data, onAdd }: { data: Dashboard; onAdd: () => vo
                     orientation="right"
                     allowDecimals={false}
                     domain={[0, Math.max(4, maxDeals * 2)]}
-                    tick={{ fill: INK_MUTED, fontSize: 11 }}
+                    tick={{ fill: AXIS, fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                     width={28}
-                    label={{ value: "Deals", angle: 90, position: "insideRight", fill: INK_MUTED, fontSize: 11, dx: 6 }}
+                    label={{ value: "Deals", angle: 90, position: "insideRight", fill: AXIS, fontSize: 11, dx: 6 }}
                   />
-                  <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(7,59,76,.04)" }} />
+                  <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--chart-cursor)" }} />
                   <Bar
                     yAxisId="count"
                     dataKey="deals"
@@ -246,7 +246,7 @@ export function RevenuePanel({ data, onAdd }: { data: Dashboard; onAdd: () => vo
                     stroke={SEA}
                     strokeWidth={3.5}
                     strokeLinejoin="round"
-                    dot={{ r: 3.5, fill: "#fff", stroke: SEA, strokeWidth: 2.5 }}
+                    dot={{ r: 3.5, fill: "var(--panel)", stroke: SEA, strokeWidth: 2.5 }}
                     activeDot={{ r: 5 }}
                     connectNulls={false}
                     isAnimationActive={false}

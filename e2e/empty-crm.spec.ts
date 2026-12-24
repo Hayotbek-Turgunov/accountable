@@ -28,6 +28,15 @@ test("every page shows its empty state and a way to add the first record", async
   }
 });
 
+test("an empty CRM starts light, and the toggle makes it dark", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("Accountable is empty")).toBeVisible();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(240, 244, 245)");
+  await page.getByRole("button", { name: /^Switch to dark mode/ }).click();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(4, 35, 46)");
+  await expect(page.locator(".panel").first()).toHaveCSS("background-color", "rgb(0, 0, 0)");
+});
+
 test("adding the first organization, contact and deal", async ({ page }) => {
   const org = unique("First Org");
   await page.goto("/organizations");

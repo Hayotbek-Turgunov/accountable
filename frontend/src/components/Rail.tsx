@@ -1,5 +1,6 @@
 import { Building, CircleDollarSign, Kanban, LayoutDashboard, Users } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { ThemeToggle } from "./ThemeToggle";
 
 const links = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -18,7 +19,7 @@ export function Rail() {
           height="22"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#073B4C"
+          stroke="var(--midnight)"
           strokeWidth="2.8"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -33,6 +34,7 @@ export function Rail() {
           {label}
         </NavLink>
       ))}
+      <ThemeToggle />
     </nav>
   );
 }

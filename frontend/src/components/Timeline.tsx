@@ -11,10 +11,10 @@ import { EmptyState } from "./EmptyState";
 import { useToast } from "./Toast";
 
 export const ACTIVITY_COLORS: Record<Activity["type"], string> = {
-  note: "#FFC145",
-  call: "#06D6A0",
-  email: "#118AB2",
-  stage_change: "#073B4C",
+  note: "var(--marigold)",
+  call: "var(--sea-green)",
+  email: "var(--cerulean)",
+  stage_change: "var(--ink)",
 };
 
 const ICONS = { note: StickyNote, call: Phone, email: Mail, stage_change: ArrowRightLeft };
@@ -69,7 +69,10 @@ export function Timeline({ items, current, emptyText = "Nothing logged yet." }: 
                 style={
                   a.type === "stage_change"
                     ? undefined
-                    : { background: ACTIVITY_COLORS[a.type], color: a.type === "email" ? "#fff" : "#073B4C" }
+                    : {
+                        background: ACTIVITY_COLORS[a.type],
+                        color: a.type === "email" ? "var(--white)" : "var(--midnight)",
+                      }
                 }
                 title={TYPE_LABELS[a.type]}
               >
