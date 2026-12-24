@@ -99,14 +99,30 @@ export default function ContactPage() {
               <Plus size={15} /> Log activity
             </button>
           </div>
-          <Timeline items={contact.timeline} current={{ kind: "contact", id: contact.id }} emptyText="No activity yet" />
+          <Timeline
+            items={contact.timeline}
+            current={{ kind: "contact", id: contact.id }}
+            emptyText="No activity yet"
+          />
         </section>
       </div>
       {open === "edit" && <ContactForm contact={contact} onClose={() => setOpen(null)} />}
       {open === "log" && <ActivityForm contactId={contact.id} onClose={() => setOpen(null)} />}
-      {open === "deal" && <DealForm organizationId={contact.organization_id ?? undefined} contactId={contact.id} onClose={() => setOpen(null)} />}
+      {open === "deal" && (
+        <DealForm
+          organizationId={contact.organization_id ?? undefined}
+          contactId={contact.id}
+          onClose={() => setOpen(null)}
+        />
+      )}
       {open === "delete" && (
-        <DeleteRecord kind="contacts" id={contact.id} name={contact.name} onCancel={() => setOpen(null)} onDone={() => navigate("/contacts")} />
+        <DeleteRecord
+          kind="contacts"
+          id={contact.id}
+          name={contact.name}
+          onCancel={() => setOpen(null)}
+          onDone={() => navigate("/contacts")}
+        />
       )}
     </>
   );

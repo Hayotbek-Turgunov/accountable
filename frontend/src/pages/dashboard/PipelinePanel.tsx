@@ -25,7 +25,11 @@ export function PipelinePanel({ data, onAdd }: { data: Dashboard; onAdd: () => v
               return (
                 <div
                   key={s.stage}
-                  style={{ flex: s.value, background: STAGE_COLORS[s.stage], color: s.stage === "negotiation" ? "#fff" : undefined }}
+                  style={{
+                    flex: s.value,
+                    background: STAGE_COLORS[s.stage],
+                    color: s.stage === "negotiation" ? "#fff" : undefined,
+                  }}
                   title={`${STAGE_LABELS[s.stage]}: ${money(s.value)} (${share}%)`}
                 >
                   {share >= 5 ? `${share}%` : ""}
@@ -34,7 +38,10 @@ export function PipelinePanel({ data, onAdd }: { data: Dashboard; onAdd: () => v
             })}
         </div>
       ) : (
-        <div className="pipe-bar" style={{ background: "var(--page)", justifyContent: "center", alignItems: "center", gap: 12 }}>
+        <div
+          className="pipe-bar"
+          style={{ background: "var(--page)", justifyContent: "center", alignItems: "center", gap: 12 }}
+        >
           <span className="muted">No open deals yet</span>
           <button type="button" className="btn small" onClick={onAdd}>
             New deal

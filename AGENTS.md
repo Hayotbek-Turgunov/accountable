@@ -15,3 +15,9 @@ Update `docs/STATUS.md` when you finish a piece of work
 ## Testing
 
 `npm test` runs every test suite — backend (pytest), frontend (Vitest) and end-to-end (Playwright) — in that order with `&&`, so it stops and fails at the first suite with a failure. Run it before considering any change done. It uses its own database (`ACCOUNTABLE_DB`), so it never touches `data/accountable.db`.
+
+## Checks
+
+`npm run check` is the gate for every change. It runs, in order, and stops at the first failure: Prettier and `ruff format --check`, ESLint (TypeScript, React Hooks, accessibility) and `ruff check`, both with a cyclomatic complexity limit of 15 per function, `tsc` and `ty`, `gitleaks` over the history and the working tree (the git-ignored `.env` is allowed), then `npm test` with at least 80% unit test coverage on the backend and the frontend. Run it before considering any change done, and fix what it finds. Do not weaken a rule or add an ignore to get past it; ask the user first if a rule doesn't suit.
+
+`npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes the formatting. `gitleaks` must be installed (`brew install gitleaks`).

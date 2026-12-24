@@ -12,7 +12,10 @@ test("add needs an organization, the contact list follows it, then edit and surv
   await expect(dialog.getByLabel(/Main contact/)).toBeDisabled();
 
   await dialog.getByLabel("Organization").selectOption({ label: "Harbor Logistics" });
-  const contactOptions = await dialog.getByLabel(/Main contact/).locator("option").allTextContents();
+  const contactOptions = await dialog
+    .getByLabel(/Main contact/)
+    .locator("option")
+    .allTextContents();
   expect(contactOptions).toContain("Tomas Okafor");
   expect(contactOptions).not.toContain("Priya Raman"); // works at Cobalt Finance
   await dialog.getByLabel(/Main contact/).selectOption({ label: "Tomas Okafor" });
@@ -54,7 +57,9 @@ test("sort by value, and the default sort is by close date", async ({ page }) =>
   await table.getByRole("button", { name: "Value" }).click();
   await table.getByRole("button", { name: "Value" }).click();
   await expect(table.getByRole("columnheader", { name: "Value" })).toHaveAttribute("aria-sort", "descending");
-  const values = (await table.locator("tbody tr td:nth-child(5)").allTextContents()).map((t) => Number(t.replace(/[$,]/g, "")));
+  const values = (await table.locator("tbody tr td:nth-child(5)").allTextContents()).map((t) =>
+    Number(t.replace(/[$,]/g, "")),
+  );
   expect(values).toEqual([...values].sort((a, b) => b - a));
 });
 
@@ -66,7 +71,9 @@ test("late deals show the Late chip", async ({ page, request }) => {
   const table = page.getByRole("table", { name: "Deals" });
   await expect(table.locator("tbody tr", { hasText: "Late" })).toHaveCount(late.length);
   for (const deal of late) {
-    await expect(table.getByRole("row", { name: new RegExp(deal.name) }).getByText("Late", { exact: true })).toBeVisible();
+    await expect(
+      table.getByRole("row", { name: new RegExp(deal.name) }).getByText("Late", { exact: true }),
+    ).toBeVisible();
   }
 });
 

@@ -66,7 +66,11 @@ export function Timeline({ items, current, emptyText = "Nothing logged yet." }: 
             <li key={a.id} className="timeline-item" data-activity-id={a.id}>
               <span
                 className={`timeline-icon ${a.type}`}
-                style={a.type === "stage_change" ? undefined : { background: ACTIVITY_COLORS[a.type], color: a.type === "email" ? "#fff" : "#073B4C" }}
+                style={
+                  a.type === "stage_change"
+                    ? undefined
+                    : { background: ACTIVITY_COLORS[a.type], color: a.type === "email" ? "#fff" : "#073B4C" }
+                }
                 title={TYPE_LABELS[a.type]}
               >
                 <Icon size={15} strokeWidth={2.2} aria-hidden="true" />
@@ -75,7 +79,9 @@ export function Timeline({ items, current, emptyText = "Nothing logged yet." }: 
               <div className="timeline-body">
                 <div className="desc">{a.description}</div>
                 <div className="meta">
-                  <span className="mono" style={{ fontSize: 12 }}>{formatDateTime(a.occurred_at)}</span>
+                  <span className="mono" style={{ fontSize: 12 }}>
+                    {formatDateTime(a.occurred_at)}
+                  </span>
                   {showRecord && (
                     <span>
                       {a.record.kind === "deal" ? "Deal" : "Contact"}: <RecordLink activity={a} />
@@ -95,17 +101,32 @@ export function Timeline({ items, current, emptyText = "Nothing logged yet." }: 
                       onClick={() =>
                         save.mutate(
                           { id: a.id, body: { done: true } },
-                          { onSuccess: () => notify("Follow-up done"), onError: (error) => notify(error.message, "error") },
+                          {
+                            onSuccess: () => notify("Follow-up done"),
+                            onError: (error) => notify(error.message, "error"),
+                          },
                         )
                       }
                     >
                       <Check size={16} />
                     </button>
                   )}
-                  <button type="button" className="icon-btn" aria-label={`Edit activity: ${a.description}`} title="Edit" onClick={() => setEditing(a)}>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={`Edit activity: ${a.description}`}
+                    title="Edit"
+                    onClick={() => setEditing(a)}
+                  >
                     <Pencil size={15} />
                   </button>
-                  <button type="button" className="icon-btn danger" aria-label={`Delete activity: ${a.description}`} title="Delete" onClick={() => setDeleting(a)}>
+                  <button
+                    type="button"
+                    className="icon-btn danger"
+                    aria-label={`Delete activity: ${a.description}`}
+                    title="Delete"
+                    onClick={() => setDeleting(a)}
+                  >
                     <Trash2 size={15} />
                   </button>
                 </div>

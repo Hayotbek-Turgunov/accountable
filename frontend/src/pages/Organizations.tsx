@@ -19,14 +19,37 @@ const columns: Column<Organization>[] = [
     value: (o) => o.website,
     cell: (o) =>
       o.website && (
-        <a href={o.website.startsWith("http") ? o.website : `https://${o.website}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+        <a
+          href={o.website.startsWith("http") ? o.website : `https://${o.website}`}
+          target="_blank"
+          rel="noreferrer"
+          onClick={(e) => e.stopPropagation()}
+        >
           {o.website}
         </a>
       ),
   },
-  { id: "contacts", header: "Contacts", value: (o) => o.contact_count, numeric: true, cell: (o) => <span className="mono">{o.contact_count}</span> },
-  { id: "deals", header: "Open deals", value: (o) => o.open_deal_count, numeric: true, cell: (o) => <span className="mono">{o.open_deal_count}</span> },
-  { id: "pipeline", header: "Open pipeline", value: (o) => o.open_value, numeric: true, cell: (o) => <span className="mono">{money(o.open_value)}</span> },
+  {
+    id: "contacts",
+    header: "Contacts",
+    value: (o) => o.contact_count,
+    numeric: true,
+    cell: (o) => <span className="mono">{o.contact_count}</span>,
+  },
+  {
+    id: "deals",
+    header: "Open deals",
+    value: (o) => o.open_deal_count,
+    numeric: true,
+    cell: (o) => <span className="mono">{o.open_deal_count}</span>,
+  },
+  {
+    id: "pipeline",
+    header: "Open pipeline",
+    value: (o) => o.open_value,
+    numeric: true,
+    cell: (o) => <span className="mono">{money(o.open_value)}</span>,
+  },
 ];
 
 export default function Organizations() {
@@ -83,9 +106,17 @@ export default function Organizations() {
           </>
         )}
       </section>
-      {editing && <OrganizationForm organization={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
+      {editing && (
+        <OrganizationForm organization={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />
+      )}
       {deleting && (
-        <DeleteRecord kind="organizations" id={deleting.id} name={deleting.name} onDone={() => setDeleting(null)} onCancel={() => setDeleting(null)} />
+        <DeleteRecord
+          kind="organizations"
+          id={deleting.id}
+          name={deleting.name}
+          onDone={() => setDeleting(null)}
+          onCancel={() => setDeleting(null)}
+        />
       )}
     </>
   );

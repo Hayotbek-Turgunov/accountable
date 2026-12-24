@@ -46,21 +46,39 @@ test("the figures match the data, and the chart, split bar and stage cards are v
   await expect(page.getByRole("region", { name: "Recent activity" }).locator(".feed li")).toHaveCount(10);
 });
 
-test("winning a deal on the board updates won this month, sets today's close date and makes the contact a customer", async ({ page, request }) => {
+test("winning a deal on the board updates won this month, sets today's close date and makes the contact a customer", async ({
+  page,
+  request,
+}) => {
   const org = await apiPost(request, "/organizations", { name: unique("Winner Co") });
-  const contact = await apiPost(request, "/contacts", { first_name: unique("Winnie"), organization_id: org.id, status: "qualified" });
-  const deal = await apiPost(request, "/deals", { name: unique("Big win"), organization_id: org.id, contact_id: contact.id, stage: "negotiation", value: 12345, close_date: "2030-05-01" });
+  const contact = await apiPost(request, "/contacts", {
+    first_name: unique("Winnie"),
+    organization_id: org.id,
+    status: "qualified",
+  });
+  const deal = await apiPost(request, "/deals", {
+    name: unique("Big win"),
+    organization_id: org.id,
+    contact_id: contact.id,
+    stage: "negotiation",
+    value: 12345,
+    close_date: "2030-05-01",
+  });
   const before = await api<Dash>(request, "/dashboard");
 
   await page.goto("/pipeline");
   const card = page.locator(".deal-card:not(.overlay)", { hasText: deal.name });
   await drag(page, card, page.getByRole("region", { name: "Won column" }).getByTestId("column-cards"), "top");
-  await expect(page.getByRole("region", { name: "Won column" }).locator(".deal-card", { hasText: deal.name })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Won column" }).locator(".deal-card", { hasText: deal.name }),
+  ).toBeVisible();
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Dashboard" }).click();
   await expect(page.getByTestId("won-this-month")).toHaveText(money(before.won_this_month.value + 12345));
   await expect(page.getByTestId("open-pipeline")).toHaveText(money(before.open_pipeline.value - 12345));
-  await expect(page.getByRole("region", { name: "Recent activity" }).locator(".feed li").first()).toContainText("Moved from Negotiation to Won");
+  await expect(page.getByRole("region", { name: "Recent activity" }).locator(".feed li").first()).toContainText(
+    "Moved from Negotiation to Won",
+  );
 
   const now = new Date();
   const today = `${now.getDate()} ${now.toLocaleString("en-US", { month: "short" })} ${now.getFullYear()}`;

@@ -1,34 +1,41 @@
 """The dashboard figures against a small fixed data set with known answers. Today is 15 June 2026."""
+
 from datetime import date, datetime
 
 import pytest
-from sqlalchemy import insert
-
 from app.tables import activities, contacts, deals, organizations
+from sqlalchemy import insert
 
 
 @pytest.fixture
 def data(engine):
     with engine.begin() as conn:
         org = conn.execute(insert(organizations).values(name="Acme")).inserted_primary_key[0]
-        contact = conn.execute(
-            insert(contacts).values(first_name="Dana", organization_id=org)
-        ).inserted_primary_key[0]
+        contact = conn.execute(insert(contacts).values(first_name="Dana", organization_id=org)).inserted_primary_key[0]
 
         def deal(name, stage, value, probability, close_date):
             return conn.execute(
                 insert(deals).values(
-                    name=name, organization_id=org, stage=stage, value=value,
-                    probability=probability, close_date=close_date, created_at=datetime(2025, 1, 1),
+                    name=name,
+                    organization_id=org,
+                    stage=stage,
+                    value=value,
+                    probability=probability,
+                    close_date=close_date,
+                    created_at=datetime(2025, 1, 1),
                 )
             ).inserted_primary_key[0]
 
         def activity(occurred_at, description="Note", type="note", follow_up_date=None, done=False, deal_id=None):
             conn.execute(
                 insert(activities).values(
-                    type=type, description=description, occurred_at=occurred_at,
-                    follow_up_date=follow_up_date, done=done,
-                    contact_id=None if deal_id else contact, deal_id=deal_id,
+                    type=type,
+                    description=description,
+                    occurred_at=occurred_at,
+                    follow_up_date=follow_up_date,
+                    done=done,
+                    contact_id=None if deal_id else contact,
+                    deal_id=deal_id,
                 )
             )
 
@@ -85,7 +92,12 @@ def test_months_and_forecast(client, data):
 
     forecast = d["forecast"]
     assert [f["month"] for f in forecast] == [
-        "2026-07-01", "2026-08-01", "2026-09-01", "2026-10-01", "2026-11-01", "2026-12-01",
+        "2026-07-01",
+        "2026-08-01",
+        "2026-09-01",
+        "2026-10-01",
+        "2026-11-01",
+        "2026-12-01",
     ]
     assert [f["expected"] for f in forecast] == [500, 8000, 0, 0, 0, 0]
     # Nothing open closes between today and the end of June: the late deal closed on 1 June.

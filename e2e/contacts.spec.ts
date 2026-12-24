@@ -100,13 +100,19 @@ test("delete says what happens to activities and deals", async ({ page, request 
   const contact = await apiPost(request, "/contacts", { first_name: unique("Gone"), organization_id: org.id });
   await apiPost(request, "/activities", { type: "call", description: "First call", contact_id: contact.id });
   await apiPost(request, "/activities", { type: "note", description: "A note", contact_id: contact.id });
-  const deal = await apiPost(request, "/deals", { name: unique("Kept deal"), organization_id: org.id, contact_id: contact.id });
+  const deal = await apiPost(request, "/deals", {
+    name: unique("Kept deal"),
+    organization_id: org.id,
+    contact_id: contact.id,
+  });
 
   await page.goto("/contacts");
   await page.getByPlaceholder(/Search by name/).fill(contact.first_name);
   await page.getByRole("button", { name: `Delete ${contact.first_name}` }).click();
   const dialog = page.getByRole("dialog", { name: "Delete this contact?" });
-  await expect(dialog).toContainText("Their 2 activities will be deleted. 1 deal will keep going without a main contact.");
+  await expect(dialog).toContainText(
+    "Their 2 activities will be deleted. 1 deal will keep going without a main contact.",
+  );
   await dialog.getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("Contact deleted")).toBeVisible();
   await expect(page.getByRole("row", { name: new RegExp(contact.first_name) })).toHaveCount(0);

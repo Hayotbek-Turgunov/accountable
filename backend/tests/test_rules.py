@@ -1,7 +1,6 @@
 from datetime import date, timedelta
 
 import pytest
-
 from app import rules
 
 TODAY = date(2026, 6, 15)

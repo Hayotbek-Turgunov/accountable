@@ -2,14 +2,26 @@ import { api, apiPost, expect, test, unique } from "./helpers";
 
 type Activity = { description: string; record: { kind: string; name: string } };
 
-test("an organization page shows its contacts, deals, and a combined timeline newest first", async ({ page, request }) => {
-  const org = (await api<{ id: number; name: string }[]>(request, "/organizations")).find((o) => o.name === "Cobalt Finance")!;
-  const detail = await api<{ contacts: { name: string }[]; deals: { name: string }[]; timeline: Activity[] }>(request, `/organizations/${org.id}`);
+test("an organization page shows its contacts, deals, and a combined timeline newest first", async ({
+  page,
+  request,
+}) => {
+  const org = (await api<{ id: number; name: string }[]>(request, "/organizations")).find(
+    (o) => o.name === "Cobalt Finance",
+  )!;
+  const detail = await api<{ contacts: { name: string }[]; deals: { name: string }[]; timeline: Activity[] }>(
+    request,
+    `/organizations/${org.id}`,
+  );
   expect(detail.timeline.some((t) => t.record.kind === "contact")).toBe(true);
   expect(detail.timeline.some((t) => t.record.kind === "deal")).toBe(true);
 
   await page.goto("/organizations");
-  await page.getByRole("row", { name: /Cobalt Finance/ }).getByRole("cell").first().click();
+  await page
+    .getByRole("row", { name: /Cobalt Finance/ })
+    .getByRole("cell")
+    .first()
+    .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cobalt Finance");
 
   const contacts = page.getByRole("region", { name: "Contacts" });
@@ -30,15 +42,36 @@ test("an organization page shows its contacts, deals, and a combined timeline ne
 
 test("a contact's timeline includes their deals' activities, and links go both ways", async ({ page, request }) => {
   const org = await apiPost(request, "/organizations", { name: unique("Timeline Co") });
-  const contact = await apiPost(request, "/contacts", { first_name: "Rhea", last_name: unique("Stone"), organization_id: org.id });
-  const deal = await apiPost(request, "/deals", { name: unique("Timeline deal"), organization_id: org.id, contact_id: contact.id, value: 5000 });
-  await apiPost(request, "/activities", { type: "call", description: "Own call", contact_id: contact.id, occurred_at: "2026-01-05T10:00:00" });
-  await apiPost(request, "/activities", { type: "email", description: "Deal email", deal_id: deal.id, occurred_at: "2026-01-06T10:00:00" });
+  const contact = await apiPost(request, "/contacts", {
+    first_name: "Rhea",
+    last_name: unique("Stone"),
+    organization_id: org.id,
+  });
+  const deal = await apiPost(request, "/deals", {
+    name: unique("Timeline deal"),
+    organization_id: org.id,
+    contact_id: contact.id,
+    value: 5000,
+  });
+  await apiPost(request, "/activities", {
+    type: "call",
+    description: "Own call",
+    contact_id: contact.id,
+    occurred_at: "2026-01-05T10:00:00",
+  });
+  await apiPost(request, "/activities", {
+    type: "email",
+    description: "Deal email",
+    deal_id: deal.id,
+    occurred_at: "2026-01-06T10:00:00",
+  });
 
   await page.goto(`/contacts/${contact.id}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(contact.name);
   await expect(page.getByRole("region", { name: "Details" }).getByRole("link", { name: org.name })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Deals" }).getByRole("link", { name: new RegExp(deal.name) })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Deals" }).getByRole("link", { name: new RegExp(deal.name) }),
+  ).toBeVisible();
   const items = page.getByRole("region", { name: "Activity" }).locator(".timeline-item");
   await expect(items.locator(".desc")).toHaveText(["Deal email", "Own call"]);
   await expect(items.first()).toContainText(`Deal: ${deal.name}`);
@@ -51,7 +84,10 @@ test("a contact's timeline includes their deals' activities, and links go both w
   await expect(details).toContainText("Expected close");
 
   await page.goto(`/organizations/${org.id}`);
-  await expect(page.getByRole("region", { name: "Activity" }).locator(".timeline-item .desc")).toHaveText(["Deal email", "Own call"]);
+  await expect(page.getByRole("region", { name: "Activity" }).locator(".timeline-item .desc")).toHaveText([
+    "Deal email",
+    "Own call",
+  ]);
 });
 
 test("Add contact and Add deal on an organization page fill in the organization", async ({ page, request }) => {

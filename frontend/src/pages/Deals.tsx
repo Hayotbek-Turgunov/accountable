@@ -39,9 +39,27 @@ const columns: Column<Deal>[] = [
       ),
   },
   { id: "stage", header: "Stage", value: (d) => STAGES.indexOf(d.stage), cell: (d) => <StageChip stage={d.stage} /> },
-  { id: "value", header: "Value", value: (d) => d.value, numeric: true, cell: (d) => <span className="mono">{money(d.value)}</span> },
-  { id: "probability", header: "Probability", value: (d) => d.probability, numeric: true, cell: (d) => <span className="mono">{d.probability}%</span> },
-  { id: "expected", header: "Expected", value: (d) => d.expected_revenue, numeric: true, cell: (d) => <span className="mono">{money(d.expected_revenue)}</span> },
+  {
+    id: "value",
+    header: "Value",
+    value: (d) => d.value,
+    numeric: true,
+    cell: (d) => <span className="mono">{money(d.value)}</span>,
+  },
+  {
+    id: "probability",
+    header: "Probability",
+    value: (d) => d.probability,
+    numeric: true,
+    cell: (d) => <span className="mono">{d.probability}%</span>,
+  },
+  {
+    id: "expected",
+    header: "Expected",
+    value: (d) => d.expected_revenue,
+    numeric: true,
+    cell: (d) => <span className="mono">{money(d.expected_revenue)}</span>,
+  },
   {
     id: "close_date",
     header: "Close date",
@@ -111,7 +129,15 @@ export default function Deals() {
         )}
       </section>
       {editing && <DealForm deal={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
-      {deleting && <DeleteRecord kind="deals" id={deleting.id} name={deleting.name} onDone={() => setDeleting(null)} onCancel={() => setDeleting(null)} />}
+      {deleting && (
+        <DeleteRecord
+          kind="deals"
+          id={deleting.id}
+          name={deleting.name}
+          onDone={() => setDeleting(null)}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
     </>
   );
 }

@@ -18,9 +18,16 @@ async function log(page: Page, type: "Note" | "Call" | "Email", description: str
   await expect(dialog).toBeHidden();
 }
 
-test("log a note, call and email; they show newest first, and a follow-up reaches the dashboard until it's done", async ({ page, request }) => {
+test("log a note, call and email; they show newest first, and a follow-up reaches the dashboard until it's done", async ({
+  page,
+  request,
+}) => {
   const org = await apiPost(request, "/organizations", { name: unique("Activity Co") });
-  const contact = await apiPost(request, "/contacts", { first_name: "Theo", last_name: unique("Vance"), organization_id: org.id });
+  const contact = await apiPost(request, "/contacts", {
+    first_name: "Theo",
+    last_name: unique("Vance"),
+    organization_id: org.id,
+  });
   const followUp = unique("Send the revised quote");
 
   await page.goto(`/contacts/${contact.id}`);
@@ -52,7 +59,12 @@ test("an overdue follow-up is marked overdue, and can be marked done from the ti
   const org = await apiPost(request, "/organizations", { name: unique("Overdue Co") });
   const deal = await apiPost(request, "/deals", { name: unique("Overdue deal"), organization_id: org.id });
   const text = unique("Chase the signature");
-  await apiPost(request, "/activities", { type: "call", description: text, deal_id: deal.id, follow_up_date: isoDaysFromToday(-2) });
+  await apiPost(request, "/activities", {
+    type: "call",
+    description: text,
+    deal_id: deal.id,
+    follow_up_date: isoDaysFromToday(-2),
+  });
 
   await page.goto(`/deals/${deal.id}`);
   const item = page.locator(".timeline-item", { hasText: text });
@@ -65,7 +77,12 @@ test("an overdue follow-up is marked overdue, and can be marked done from the ti
 test("a stage change adds its entry, which can't be edited or deleted", async ({ page, request }) => {
   const org = await apiPost(request, "/organizations", { name: unique("Stage Co") });
   const contact = await apiPost(request, "/contacts", { first_name: unique("Stagey"), organization_id: org.id });
-  const deal = await apiPost(request, "/deals", { name: unique("Stage deal"), organization_id: org.id, contact_id: contact.id, stage: "proposal" });
+  const deal = await apiPost(request, "/deals", {
+    name: unique("Stage deal"),
+    organization_id: org.id,
+    contact_id: contact.id,
+    stage: "proposal",
+  });
 
   await page.goto(`/deals/${deal.id}`);
   await page.getByRole("group", { name: "Change stage" }).getByRole("button", { name: "Negotiation" }).click();

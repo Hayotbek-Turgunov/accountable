@@ -10,9 +10,7 @@ def test_log_on_a_contact(client, make):
 
 def test_log_on_a_deal_with_a_follow_up(client, make):
     deal = make.deal()
-    activity = make.activity(
-        deal_id=deal["id"], type="email", description="Sent pricing", follow_up_date="2026-06-20"
-    )
+    activity = make.activity(deal_id=deal["id"], type="email", description="Sent pricing", follow_up_date="2026-06-20")
     assert activity["follow_up_state"] == "upcoming"
     assert activity["record"]["kind"] == "deal"
     assert client.get(f"/api/deals/{deal['id']}").json()["timeline"][0]["id"] == activity["id"]

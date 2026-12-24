@@ -1,10 +1,9 @@
 from datetime import date, datetime
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app.db import make_engine, migrate, set_engine
 from app.main import app
+from fastapi.testclient import TestClient
 
 TODAY = date(2026, 6, 15)
 NOW = datetime(2026, 6, 15, 12, 0, 0)

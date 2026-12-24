@@ -1,7 +1,6 @@
 import pytest
-from sqlalchemy import select
-
 from app.tables import deals
+from sqlalchemy import select
 
 
 def column(client, stage):
@@ -84,6 +83,12 @@ def test_a_move_within_a_column_adds_no_entry(client, board):
 
 
 def test_many_moves_keep_positions_clean(client, engine, board):
-    for name, stage, index in [("A", "proposal", 0), ("X", "new", 3), ("Y", "won", 0), ("A", "new", 1), ("B", "lost", 0)]:
+    for name, stage, index in [
+        ("A", "proposal", 0),
+        ("X", "new", 3),
+        ("Y", "won", 0),
+        ("A", "new", 1),
+        ("B", "lost", 0),
+    ]:
         move(client, board[name], stage, index)
     positions_are_clean(engine)

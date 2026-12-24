@@ -1,4 +1,5 @@
 """Business rules with no database access. Anything that depends on the date takes `today`."""
+
 from datetime import date, timedelta
 
 STAGES = ["new", "qualified", "proposal", "negotiation", "won", "lost"]

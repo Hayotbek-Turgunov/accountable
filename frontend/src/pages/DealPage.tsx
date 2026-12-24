@@ -63,7 +63,13 @@ export default function DealPage() {
           <h2>Stage</h2>
           <div className="seg" role="group" aria-label="Change stage">
             {STAGES.map((s) => (
-              <button key={s} type="button" aria-pressed={deal.stage === s} disabled={move.isPending} onClick={() => changeStage(s)}>
+              <button
+                key={s}
+                type="button"
+                aria-pressed={deal.stage === s}
+                disabled={move.isPending}
+                onClick={() => changeStage(s)}
+              >
                 <span className="chip-dot" style={{ background: STAGE_COLORS[s] }} />
                 {STAGE_LABELS[s]}
               </button>
@@ -101,7 +107,11 @@ export default function DealPage() {
                 )}
               </Detail>
               <Detail label="Main contact">
-                {deal.contact_id ? <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link> : <span className="muted">No main contact</span>}
+                {deal.contact_id ? (
+                  <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>
+                ) : (
+                  <span className="muted">No main contact</span>
+                )}
               </Detail>
             </dl>
           </section>
@@ -121,7 +131,15 @@ export default function DealPage() {
       </div>
       {open === "edit" && <DealForm deal={deal} onClose={() => setOpen(null)} />}
       {open === "log" && <ActivityForm dealId={deal.id} onClose={() => setOpen(null)} />}
-      {open === "delete" && <DeleteRecord kind="deals" id={deal.id} name={deal.name} onCancel={() => setOpen(null)} onDone={() => navigate("/deals")} />}
+      {open === "delete" && (
+        <DeleteRecord
+          kind="deals"
+          id={deal.id}
+          name={deal.name}
+          onCancel={() => setOpen(null)}
+          onDone={() => navigate("/deals")}
+        />
+      )}
     </>
   );
 }

@@ -43,7 +43,12 @@ export function unique(prefix: string): string {
  * Drags with real mouse steps, so dnd-kit's pointer sensor and its activation distance pick it up.
  * Drops at the given point inside the target: "top", "bottom", or the centre.
  */
-export async function drag(page: Page, source: Locator, target: Locator, where: "top" | "center" | "bottom" = "center") {
+export async function drag(
+  page: Page,
+  source: Locator,
+  target: Locator,
+  where: "top" | "center" | "bottom" = "center",
+) {
   await source.scrollIntoViewIfNeeded();
   const from = await source.boundingBox();
   if (!from) throw new Error("drag source isn't visible");
@@ -61,14 +66,17 @@ export async function drag(page: Page, source: Locator, target: Locator, where: 
   await page.mouse.up();
 }
 
+/** A record from the API, as far as the tests read it: organizations and deals have a name, contacts a first name. */
+export type Row = { id: number; name: string; first_name: string } & Record<string, unknown>;
+
 /** Shortcuts to the test backend's API, through the frontend's proxy. */
-export async function api<T = any>(request: APIRequestContext, path: string): Promise<T> {
+export async function api<T = Row>(request: APIRequestContext, path: string): Promise<T> {
   const response = await request.get(`/api${path}`);
   expect(response.ok(), `GET /api${path}`).toBeTruthy();
   return (await response.json()) as T;
 }
 
-export async function apiPost<T = any>(request: APIRequestContext, path: string, data: unknown): Promise<T> {
+export async function apiPost<T = Row>(request: APIRequestContext, path: string, data: unknown): Promise<T> {
   const response = await request.post(`/api${path}`, { data });
   expect(response.ok(), `POST /api${path}: ${await response.text()}`).toBeTruthy();
   return (await response.json()) as T;

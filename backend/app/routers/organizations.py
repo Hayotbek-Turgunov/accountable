@@ -1,10 +1,7 @@
-from datetime import date, datetime
-
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from sqlalchemy import Connection
 
-from app.db import get_conn
-from app.deps import get_now, get_today
+from app.deps import Conn, Now, Today
 from app.schemas import OrganizationCreate, OrganizationUpdate
 from app.services import deletes, records, timeline
 from app.services.deals import list_deals
@@ -21,15 +18,15 @@ def _summary(conn: Connection, org_id: int) -> dict:
 
 
 @router.get("")
-def list_organizations(q: str | None = None, conn: Connection = Depends(get_conn)):
+def list_organizations(conn: Conn, q: str | None = None):
     return records.list_organizations(conn, q)
 
 
 @router.post("", status_code=201)
 def create_organization(
     body: OrganizationCreate,
-    conn: Connection = Depends(get_conn),
-    at: datetime = Depends(get_now),
+    conn: Conn,
+    at: Now,
 ):
     org_id = records.create_organization(conn, body.model_dump(), at)
     return _summary(conn, org_id)
@@ -38,8 +35,8 @@ def create_organization(
 @router.get("/{org_id}")
 def get_organization(
     org_id: int,
-    conn: Connection = Depends(get_conn),
-    today: date = Depends(get_today),
+    conn: Conn,
+    today: Today,
 ):
     return {
         **_summary(conn, org_id),
@@ -53,22 +50,22 @@ def get_organization(
 def update_organization(
     org_id: int,
     body: OrganizationUpdate,
-    conn: Connection = Depends(get_conn),
-    at: datetime = Depends(get_now),
+    conn: Conn,
+    at: Now,
 ):
     records.update_organization(conn, org_id, body.model_dump(exclude_unset=True), at)
     return _summary(conn, org_id)
 
 
 @router.get("/{org_id}/delete-impact")
-def delete_impact(org_id: int, conn: Connection = Depends(get_conn)):
+def delete_impact(org_id: int, conn: Conn):
     return deletes.organization_impact(conn, org_id)
 
 
 @router.delete("/{org_id}", status_code=204)
 def delete_organization(
     org_id: int,
-    conn: Connection = Depends(get_conn),
-    at: datetime = Depends(get_now),
+    conn: Conn,
+    at: Now,
 ):
     deletes.delete_organization(conn, org_id, at)

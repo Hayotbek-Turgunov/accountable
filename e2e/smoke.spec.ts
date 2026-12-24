@@ -3,7 +3,9 @@ import { expect, test } from "./helpers";
 test("the app opens on the dashboard", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Sales at a");
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Dashboard" })).toHaveClass(/active/);
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Dashboard" })).toHaveClass(
+    /active/,
+  );
 });
 
 test("each rail link opens its page", async ({ page }) => {

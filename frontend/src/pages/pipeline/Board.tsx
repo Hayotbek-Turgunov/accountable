@@ -153,7 +153,14 @@ export function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: Stage) =
     justDragged.current = true;
     setTimeout(() => (justDragged.current = false), 150);
     const { id, stage, index } = target;
-    moveInCache(client, id, stage, index, () => move.mutateAsync({ id, stage, index }), () => setDragColumns(null))
+    moveInCache(
+      client,
+      id,
+      stage,
+      index,
+      () => move.mutateAsync({ id, stage, index }),
+      () => setDragColumns(null),
+    )
       .then(refresh)
       .catch(() => notify("The move couldn't be saved, so the card went back.", "error"));
   }
@@ -195,7 +202,13 @@ export function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: Stage) =
             />
           ))}
         </div>
-        <DragOverlay>{active && <div className="deal-card overlay"><DealCardBody deal={active} /></div>}</DragOverlay>
+        <DragOverlay>
+          {active && (
+            <div className="deal-card overlay">
+              <DealCardBody deal={active} />
+            </div>
+          )}
+        </DragOverlay>
       </DndContext>
     </>
   );

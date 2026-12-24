@@ -1,4 +1,5 @@
 """The three timelines, newest first. Contact timelines are built when asked for (C10)."""
+
 from datetime import date
 
 from sqlalchemy import Connection, or_, select

@@ -44,7 +44,8 @@ test("add, search, sort, edit, and changes survive a refresh", async ({ page }) 
 test("sorting by a heading, and reversing it", async ({ page }) => {
   await page.goto("/organizations");
   const table = page.getByRole("table", { name: "Organizations" });
-  const firstColumn = async () => (await table.locator("tbody tr td:first-child").allTextContents()).map((t) => t.trim());
+  const firstColumn = async () =>
+    (await table.locator("tbody tr td:first-child").allTextContents()).map((t) => t.trim());
   const byName = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true });
 
   await expect(table.getByRole("columnheader", { name: "Name" })).toHaveAttribute("aria-sort", "ascending");
@@ -57,7 +58,9 @@ test("sorting by a heading, and reversing it", async ({ page }) => {
 
   await table.getByRole("button", { name: "Open pipeline" }).click();
   await expect(table.getByRole("columnheader", { name: "Open pipeline" })).toHaveAttribute("aria-sort", "ascending");
-  const values = (await table.locator("tbody tr td:nth-child(6)").allTextContents()).map((t) => Number(t.replace(/[$,]/g, "")));
+  const values = (await table.locator("tbody tr td:nth-child(6)").allTextContents()).map((t) =>
+    Number(t.replace(/[$,]/g, "")),
+  );
   expect(values).toEqual([...values].sort((a, b) => a - b));
 });
 

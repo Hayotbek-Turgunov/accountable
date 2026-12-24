@@ -5,7 +5,17 @@ import { EmptyState } from "./EmptyState";
 import { PageHeader } from "./PageHeader";
 
 /** Loading and "not found" states shared by the record pages. */
-export function RecordState({ isPending, error, noun, back }: { isPending: boolean; error: unknown; noun: string; back: string }) {
+export function RecordState({
+  isPending,
+  error,
+  noun,
+  back,
+}: {
+  isPending: boolean;
+  error: unknown;
+  noun: string;
+  back: string;
+}) {
   if (isPending) return <div className="loading">Loading...</div>;
   const missing = error instanceof ApiError && error.status === 404;
   return (

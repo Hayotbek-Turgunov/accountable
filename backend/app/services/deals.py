@@ -1,9 +1,12 @@
 """Deals: creating, editing, the stage rules and pipeline order."""
+
 from datetime import date, datetime
+from typing import Any
 
 from sqlalchemy import Connection, func, insert, select, update
 
 from app import rules
+from app.db import inserted_id
 from app.errors import FieldError, NotFound
 from app.services.records import add_stage_change, can_exist, contact_name
 from app.tables import contacts, deals, organizations
@@ -117,7 +120,7 @@ def _won(conn: Connection, deal_id: int, contact_id: int | None, today: date, no
 def create_deal(conn: Connection, fields: dict, today: date, now: datetime) -> int:
     _check_links(conn, fields["organization_id"], fields.get("contact_id"))
     stage = fields.get("stage") or "new"
-    values = {**fields, "stage": stage}
+    values: dict[str, Any] = {**fields, "stage": stage}
     if values.get("probability") is None:
         values["probability"] = rules.default_probability(stage)
     if stage == "won":
@@ -125,7 +128,7 @@ def create_deal(conn: Connection, fields: dict, today: date, now: datetime) -> i
     # A new deal goes to the top of its column (S11).
     column = column_ids(conn, stage)
     result = conn.execute(insert(deals).values(**values, position=0, created_at=now, updated_at=now))
-    deal_id = result.inserted_primary_key[0]
+    deal_id = inserted_id(result)
     renumber(conn, [deal_id, *column])
     if stage == "won" and values.get("contact_id") is not None:
         _won(conn, deal_id, values["contact_id"], today, now)
@@ -156,9 +159,7 @@ def update_deal(conn: Connection, deal_id: int, fields: dict, today: date, now: 
         conn.execute(update(deals).where(deals.c.id == deal_id).values(**fields, updated_at=now))
     if new_stage != row.stage:
         # Goes to the top of its new column. A typed probability in the same edit is kept (S3).
-        change_stage(
-            conn, deal_id, new_stage, index=0, today=today, now=now, keep_probability="probability" in fields
-        )
+        change_stage(conn, deal_id, new_stage, index=0, today=today, now=now, keep_probability="probability" in fields)
 
 
 def change_stage(

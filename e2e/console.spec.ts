@@ -5,7 +5,16 @@ test("every route, including a record page of each kind, loads with no console e
   const org = (await api<{ id: number }[]>(request, "/organizations"))[0];
   const contact = (await api<{ id: number }[]>(request, "/contacts"))[0];
   const deal = (await api<{ id: number }[]>(request, "/deals"))[0];
-  const routes = ["/", "/organizations", "/contacts", "/deals", "/pipeline", `/organizations/${org.id}`, `/contacts/${contact.id}`, `/deals/${deal.id}`];
+  const routes = [
+    "/",
+    "/organizations",
+    "/contacts",
+    "/deals",
+    "/pipeline",
+    `/organizations/${org.id}`,
+    `/contacts/${contact.id}`,
+    `/deals/${deal.id}`,
+  ];
   for (const route of routes) {
     await page.goto(route);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

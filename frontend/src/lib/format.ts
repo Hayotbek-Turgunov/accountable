@@ -50,7 +50,9 @@ export function formatDate(iso: string | null | undefined): string {
 export function shortDate(iso: string, today: Date = new Date()): string {
   const date = parseDate(iso);
   const month = date.toLocaleString("en-US", { month: "short" });
-  return date.getFullYear() === today.getFullYear() ? `${date.getDate()} ${month}` : `${date.getDate()} ${month} ${date.getFullYear()}`;
+  return date.getFullYear() === today.getFullYear()
+    ? `${date.getDate()} ${month}`
+    : `${date.getDate()} ${month} ${date.getFullYear()}`;
 }
 
 /** Wednesday 23 December 2026 */

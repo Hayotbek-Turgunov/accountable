@@ -13,7 +13,17 @@ export function Rail() {
   return (
     <nav className="rail" aria-label="Main">
       <div className="rail-mark" title="Accountable">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#073B4C" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#073B4C"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M4 18 10 8l4 6 6-9" />
         </svg>
       </div>

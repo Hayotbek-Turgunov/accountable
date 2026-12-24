@@ -50,7 +50,8 @@ export default function OrganizationPage() {
                 )}
               </Detail>
               <Detail label="Open pipeline">
-                <span className="mono">{money(org.open_value)}</span> <span className="muted">in {plural(org.open_deal_count, "open deal")}</span>
+                <span className="mono">{money(org.open_value)}</span>{" "}
+                <span className="muted">in {plural(org.open_deal_count, "open deal")}</span>
               </Detail>
               <Detail label="Notes">{org.notes && <span className="notes">{org.notes}</span>}</Detail>
             </dl>
@@ -123,7 +124,13 @@ export default function OrganizationPage() {
       {open === "contact" && <ContactForm organizationId={org.id} onClose={() => setOpen(null)} />}
       {open === "deal" && <DealForm organizationId={org.id} onClose={() => setOpen(null)} />}
       {open === "delete" && (
-        <DeleteRecord kind="organizations" id={org.id} name={org.name} onCancel={() => setOpen(null)} onDone={() => navigate("/organizations")} />
+        <DeleteRecord
+          kind="organizations"
+          id={org.id}
+          name={org.name}
+          onCancel={() => setOpen(null)}
+          onDone={() => navigate("/organizations")}
+        />
       )}
     </>
   );

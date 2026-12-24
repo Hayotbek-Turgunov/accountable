@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+test-results
+playwright-report
+.venv
+.playwright-mcp
+package-lock.json
+uv.lock
+course
+community_contributions
+docs
+assets
+data
+backend
+*.md

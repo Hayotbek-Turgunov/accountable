@@ -1,4 +1,18 @@
-import { daysFromToday, formatDate, money, relativeTime, shortDate, shortMoney } from "./format";
+import {
+  daysFromToday,
+  formatDate,
+  formatDateTime,
+  longDate,
+  money,
+  parseDate,
+  parseDateTime,
+  plural,
+  relativeTime,
+  shortDate,
+  shortMoney,
+  toIsoDate,
+  toLocalInput,
+} from "./format";
 
 test("money always shows dollars", () => {
   expect(money(0)).toBe("$0");
@@ -34,4 +48,36 @@ test("relative time", () => {
   expect(relativeTime("2026-12-22T23:30:00", now)).toBe("Yesterday");
   expect(relativeTime("2026-12-20T10:00:00", now)).toBe("3 days ago");
   expect(relativeTime("2026-11-02T10:00:00", now)).toBe("2 Nov");
+});
+
+test("parsing dates as local time", () => {
+  expect(parseDate("2026-12-23").getDate()).toBe(23);
+  expect(parseDate("2026-12-23T10:00:00").getMonth()).toBe(11);
+  const dateOnly = parseDateTime("2026-12-23");
+  expect([dateOnly.getHours(), dateOnly.getDate()]).toEqual([0, 23]);
+  expect(parseDateTime("2026-12-23T14:30:00").getHours()).toBe(14);
+});
+
+test("dates written for forms and headings", () => {
+  expect(toIsoDate(new Date(2026, 0, 5))).toBe("2026-01-05");
+  expect(toLocalInput(new Date(2026, 0, 5, 9, 7))).toBe("2026-01-05T09:07");
+  expect(longDate(new Date(2026, 11, 23))).toBe("Wednesday 23 December 2026");
+  expect(formatDateTime("2026-12-23T14:30:00")).toBe("23 Dec 2026, 14:30");
+});
+
+test("a future time shows as a date and singular minutes read naturally", () => {
+  const now = new Date(2026, 11, 23, 15, 0);
+  expect(relativeTime("2026-12-24T09:00:00", now)).toBe("24 Dec 2026");
+  expect(relativeTime("2026-12-23T14:58:30", now)).toBe("1 minute ago");
+});
+
+test("plural picks the right form", () => {
+  expect(plural(1, "deal")).toBe("1 deal");
+  expect(plural(3, "deal")).toBe("3 deals");
+  expect(plural(0, "activity", "activities")).toBe("0 activities");
+});
+
+test("shortMoney keeps the sign of negative values", () => {
+  expect(shortMoney(-2_500_000)).toBe("$-2.5M");
+  expect(shortMoney(999)).toBe("$999");
 });

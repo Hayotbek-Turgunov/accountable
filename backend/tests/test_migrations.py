@@ -1,7 +1,6 @@
-from sqlalchemy import inspect, insert, select
-
 from app.db import make_engine, migrate
 from app.tables import organizations
+from sqlalchemy import insert, inspect, select
 
 TABLES = {"organizations", "contacts", "deals", "activities"}
 INDEXES = {

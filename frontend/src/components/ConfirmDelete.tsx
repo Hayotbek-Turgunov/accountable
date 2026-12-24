@@ -24,16 +24,23 @@ export function impactText(kind: DeleteKind, impact: Impact): string {
   switch (kind) {
     case "organizations": {
       if (contacts === 0 && deals === 0) return "It has no contacts or deals.";
-      const parts = [contacts && count(contacts, "contact", "contacts"), deals && count(deals, "deal", "deals")].filter(Boolean);
+      const parts = [contacts && count(contacts, "contact", "contacts"), deals && count(deals, "deal", "deals")].filter(
+        Boolean,
+      );
       return `Its ${parts.join(" and ")} will be kept, no longer linked to an organization.`;
     }
     case "contacts": {
-      const first = activities === 0 ? "They have no activities." : `Their ${count(activities, "activity", "activities")} will be deleted.`;
+      const first =
+        activities === 0
+          ? "They have no activities."
+          : `Their ${count(activities, "activity", "activities")} will be deleted.`;
       if (deals === 0) return first;
       return `${first} ${count(deals, "deal", "deals")} will keep going without a main contact.`;
     }
     case "deals":
-      return activities === 0 ? "It has no activities." : `Its ${count(activities, "activity", "activities")} will be deleted.`;
+      return activities === 0
+        ? "It has no activities."
+        : `Its ${count(activities, "activity", "activities")} will be deleted.`;
     case "activities":
       return "This activity will be deleted.";
   }

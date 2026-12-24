@@ -1,4 +1,5 @@
 """What a delete affects (for the confirm dialog), and the deletes themselves (spec 6.3)."""
+
 from datetime import datetime
 
 from sqlalchemy import Connection, delete, func, select, update

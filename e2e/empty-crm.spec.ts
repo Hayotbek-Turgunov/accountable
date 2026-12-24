@@ -37,14 +37,20 @@ test("adding the first organization, contact and deal", async ({ page }) => {
   await expect(page.getByRole("row", { name: new RegExp(org) })).toBeVisible();
 
   await page.goto("/contacts");
-  await page.getByRole("button", { name: /first contact|New contact/ }).first().click();
+  await page
+    .getByRole("button", { name: /first contact|New contact/ })
+    .first()
+    .click();
   await page.getByRole("dialog").getByLabel("First name").fill("Pat");
   await page.getByRole("dialog").getByLabel("Organization").selectOption({ label: org });
   await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("row", { name: /Pat/ })).toBeVisible();
 
   await page.goto("/pipeline");
-  await page.getByRole("button", { name: /first deal|New deal/ }).first().click();
+  await page
+    .getByRole("button", { name: /first deal|New deal/ })
+    .first()
+    .click();
   await page.getByRole("dialog").getByLabel("Name").fill("First deal");
   await page.getByRole("dialog").getByLabel("Organization").selectOption({ label: org });
   await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();

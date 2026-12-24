@@ -1,6 +1,6 @@
 This project will use the following high level technical stack:
 
-1. Node.js 26, the current LTS (24 or later works) / TypeScript for the frontend, using React and Vite, in `frontend/`
+1. Node.js 26, the current LTS (24 or later works) / TypeScript 6.0 for the frontend (typescript-eslint doesn't support TypeScript 7 yet), using React and Vite, in `frontend/`
 2. Python 3.12 for the backend using uv, with FastAPI, in `backend/`, with `pyproject.toml` and `uv.lock` at the repo root
 
 The frontend gets its data from the backend's JSON API. The backend keeps the data in a local SQLite database file, using SQLAlchemy Core with no raw SQL, and fills it with the sample data when the database is new.
@@ -15,6 +15,7 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
+- `npm run check` runs every quality check and fails if any fails: Prettier and ruff format, ESLint and ruff check (complexity limit 15), tsc and ty, gitleaks, then `npm test` with at least 80% unit test coverage. `npm run check:quick` skips the end-to-end tests, and `npm run format` fixes the formatting
 - `npm run seed` resets the database to the sample data
 - `npm run empty` deletes all the data, leaving an empty CRM
 

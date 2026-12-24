@@ -1,5 +1,4 @@
 from alembic import context
-
 from app.config import db_path
 from app.db import make_engine
 from app.tables import metadata

@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { useContacts, useOrganizations, useSave } from "../api/hooks";
-import type { Deal, Stage } from "../api/types";
+import { useContacts, useSave } from "../api/hooks";
+import type { Contact, Deal, Stage } from "../api/types";
 import { Modal } from "../components/Modal";
 import { useToast } from "../components/Toast";
 import { DEFAULT_PROBABILITY, STAGE_LABELS, STAGES } from "../lib/stages";
 import { Field, FormFooter, serverErrors } from "./Field";
+import { initialOrganizationId, OrganizationSelect } from "./OrganizationSelect";
 
 // The same cap as the server's (schemas.py).
 const MAX_VALUE = 1_000_000_000_000;
@@ -18,73 +19,176 @@ type Props = {
   onSaved?: (deal: Deal) => void;
 };
 
-export function DealForm({ deal, stage, organizationId, contactId, onClose, onSaved }: Props) {
+type Values = {
+  name: string;
+  organization_id: string;
+  contact_id: string;
+  stage: Stage;
+  value: string;
+  probability: string;
+  close_date: string;
+};
+
+type Change = { target: { value: string } };
+
+function initialValues(
+  deal: Deal | undefined,
+  stage: Stage | undefined,
+  ids: { organizationId?: number; contactId?: number },
+): Values {
   const startStage = deal?.stage ?? stage ?? "new";
-  const [values, setValues] = useState({
+  return {
     name: deal?.name ?? "",
-    organization_id: String(deal ? (deal.organization_id ?? "") : (organizationId ?? "")),
-    contact_id: String(deal?.contact_id ?? contactId ?? ""),
+    organization_id: initialOrganizationId(deal, ids.organizationId),
+    contact_id: String(deal?.contact_id ?? ids.contactId ?? ""),
     stage: startStage,
     value: deal ? String(deal.value) : "",
-    probability: String(deal?.probability ?? DEFAULT_PROBABILITY[startStage]),
+    probability: String(deal ? deal.probability : DEFAULT_PROBABILITY[startStage]),
     close_date: deal?.close_date ?? "",
-  });
+  };
+}
+
+/** The deal's value in dollars, with an empty field meaning 0. */
+function parseValue(text: string): number {
+  return text.trim() === "" ? 0 : Number(text);
+}
+
+function valueError(value: number): string | undefined {
+  if (!Number.isInteger(value) || value < 0) return "Enter a whole number of dollars";
+  if (value > MAX_VALUE) return "Enter a value of $1,000,000,000,000 or less";
+  return undefined;
+}
+
+function probabilityError(text: string): string | undefined {
+  const probability = Number(text);
+  const valid = text.trim() !== "" && Number.isInteger(probability) && probability >= 0 && probability <= 100;
+  return valid ? undefined : "Enter a whole number from 0 to 100";
+}
+
+function validate(values: Values, organizationRequired: boolean): Record<string, string> {
+  const found: Record<string, string> = {};
+  if (!values.name.trim()) found.name = "Enter a name";
+  if (organizationRequired && !values.organization_id) found.organization_id = "Choose an organization";
+  const value = valueError(parseValue(values.value));
+  if (value) found.value = value;
+  const probability = probabilityError(values.probability);
+  if (probability) found.probability = probability;
+  return found;
+}
+
+/** The request body for a form that passed `validate`. */
+function requestBody(values: Values) {
+  return {
+    name: values.name,
+    organization_id: values.organization_id ? Number(values.organization_id) : null,
+    contact_id: values.contact_id ? Number(values.contact_id) : null,
+    stage: values.stage,
+    value: parseValue(values.value),
+    probability: Number(values.probability),
+    close_date: values.close_date || null,
+  };
+}
+
+/**
+ * The saved main contact stays listed even when they're no longer at the deal's organization
+ * (it was deleted, or they moved), so the form shows what it will save and it can be cleared.
+ */
+function keptContactFor(deal: Deal | undefined, contactId: string, orgContacts: Contact[]) {
+  if (!deal?.contact_id || contactId !== String(deal.contact_id)) return null;
+  if (orgContacts.some((c) => c.id === deal.contact_id)) return null;
+  return { id: deal.contact_id, name: deal.contact_name ?? "Main contact" };
+}
+
+function ContactSelect({
+  value,
+  onChange,
+  organizationId,
+  contacts,
+  kept,
+  error,
+}: {
+  value: string;
+  onChange: (e: Change) => void;
+  organizationId: string;
+  contacts: Contact[];
+  kept: { id: number; name: string } | null;
+  error?: string;
+}) {
+  return (
+    <Field label="Main contact" hint="optional" error={error}>
+      <select value={value} onChange={onChange} disabled={!organizationId && !kept}>
+        <option value="">{organizationId || kept ? "No main contact" : "Choose an organization first"}</option>
+        {kept && (
+          <option value={kept.id}>
+            {organizationId ? `${kept.name} (no longer at this organization)` : kept.name}
+          </option>
+        )}
+        {contacts.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+    </Field>
+  );
+}
+
+function StageSelect({ value, onChange, error }: { value: Stage; onChange: (e: Change) => void; error?: string }) {
+  return (
+    <Field label="Stage" error={error}>
+      <select value={value} onChange={onChange}>
+        {STAGES.map((s) => (
+          <option key={s} value={s}>
+            {STAGE_LABELS[s]}
+          </option>
+        ))}
+      </select>
+    </Field>
+  );
+}
+
+export function DealForm({ deal, stage, organizationId, contactId, onClose, onSaved }: Props) {
+  const [values, setValues] = useState(() => initialValues(deal, stage, { organizationId, contactId }));
   // The probability follows the stage until it's edited by hand (FR13).
   const [probabilityTouched, setProbabilityTouched] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const organizations = useOrganizations();
   const contacts = useContacts();
   const save = useSave<Deal>("deals");
   const notify = useToast();
   const organizationRequired = !deal || deal.organization_id !== null;
-  const orgContacts = (contacts.data ?? []).filter((c) => values.organization_id && String(c.organization_id) === values.organization_id);
-  // The saved main contact stays listed even when they're no longer at the deal's organization
-  // (it was deleted, or they moved), so the form shows what it will save and it can be cleared.
-  const keptContact =
-    deal?.contact_id && values.contact_id === String(deal.contact_id) && !orgContacts.some((c) => c.id === deal.contact_id)
-      ? { id: deal.contact_id, name: deal.contact_name ?? "Main contact" }
-      : null;
+  const orgContacts = (contacts.data ?? []).filter(
+    (c) => values.organization_id && String(c.organization_id) === values.organization_id,
+  );
+  const keptContact = keptContactFor(deal, values.contact_id, orgContacts);
 
-  const set = (field: keyof typeof values) => (e: { target: { value: string } }) => setValues((v) => ({ ...v, [field]: e.target.value }));
+  const set = (field: keyof Values) => (e: Change) => setValues((v) => ({ ...v, [field]: e.target.value }));
 
-  function setOrganization(e: { target: { value: string } }) {
+  function setOrganization(e: Change) {
     const organization_id = e.target.value;
     setValues((v) => {
-      const keep = (contacts.data ?? []).some((c) => String(c.id) === v.contact_id && String(c.organization_id) === organization_id);
+      const keep = (contacts.data ?? []).some(
+        (c) => String(c.id) === v.contact_id && String(c.organization_id) === organization_id,
+      );
       return { ...v, organization_id, contact_id: keep ? v.contact_id : "" };
     });
   }
 
-  function setStage(e: { target: { value: string } }) {
+  function setStage(e: Change) {
     const next = e.target.value as Stage;
-    setValues((v) => ({ ...v, stage: next, probability: probabilityTouched ? v.probability : String(DEFAULT_PROBABILITY[next]) }));
+    setValues((v) => ({
+      ...v,
+      stage: next,
+      probability: probabilityTouched ? v.probability : String(DEFAULT_PROBABILITY[next]),
+    }));
   }
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const found: Record<string, string> = {};
-    if (!values.name.trim()) found.name = "Enter a name";
-    if (organizationRequired && !values.organization_id) found.organization_id = "Choose an organization";
-    const value = values.value.trim() === "" ? 0 : Number(values.value);
-    if (!Number.isInteger(value) || value < 0) found.value = "Enter a whole number of dollars";
-    else if (value > MAX_VALUE) found.value = "Enter a value of $1,000,000,000,000 or less";
-    const probability = Number(values.probability);
-    if (values.probability.trim() === "" || !Number.isInteger(probability) || probability < 0 || probability > 100)
-      found.probability = "Enter a whole number from 0 to 100";
+    const found = validate(values, organizationRequired);
     setErrors(found);
     if (Object.keys(found).length) return;
-
-    const body = {
-      name: values.name,
-      organization_id: values.organization_id ? Number(values.organization_id) : null,
-      contact_id: values.contact_id ? Number(values.contact_id) : null,
-      stage: values.stage,
-      value,
-      probability,
-      close_date: values.close_date || null,
-    };
     save.mutate(
-      { id: deal?.id, body },
+      { id: deal?.id, body: requestBody(values) },
       {
         onSuccess: (saved) => {
           notify("Deal saved");
@@ -104,42 +208,29 @@ export function DealForm({ deal, stage, organizationId, contactId, onClose, onSa
           <Field label="Name" error={errors.name} full>
             <input value={values.name} onChange={set("name")} autoComplete="off" />
           </Field>
-          <Field label="Organization" error={errors.organization_id}>
-            <select value={values.organization_id} onChange={setOrganization}>
-              <option value="">{organizationRequired ? "Choose an organization" : "No organization"}</option>
-              {organizations.data?.map((org) => (
-                <option key={org.id} value={org.id}>
-                  {org.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Main contact" hint="optional" error={errors.contact_id}>
-            <select value={values.contact_id} onChange={set("contact_id")} disabled={!values.organization_id && !keptContact}>
-              <option value="">{values.organization_id || keptContact ? "No main contact" : "Choose an organization first"}</option>
-              {keptContact && (
-                <option value={keptContact.id}>
-                  {values.organization_id ? `${keptContact.name} (no longer at this organization)` : keptContact.name}
-                </option>
-              )}
-              {orgContacts.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Stage" error={errors.stage}>
-            <select value={values.stage} onChange={setStage}>
-              {STAGES.map((s) => (
-                <option key={s} value={s}>
-                  {STAGE_LABELS[s]}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <OrganizationSelect
+            value={values.organization_id}
+            onChange={setOrganization}
+            required={organizationRequired}
+            error={errors.organization_id}
+          />
+          <ContactSelect
+            value={values.contact_id}
+            onChange={set("contact_id")}
+            organizationId={values.organization_id}
+            contacts={orgContacts}
+            kept={keptContact}
+            error={errors.contact_id}
+          />
+          <StageSelect value={values.stage} onChange={setStage} error={errors.stage} />
           <Field label="Value" hint="US dollars" error={errors.value}>
-            <input inputMode="numeric" value={values.value} onChange={set("value")} placeholder="0" autoComplete="off" />
+            <input
+              inputMode="numeric"
+              value={values.value}
+              onChange={set("value")}
+              placeholder="0"
+              autoComplete="off"
+            />
           </Field>
           <Field label="Probability" hint="%" error={errors.probability}>
             <input

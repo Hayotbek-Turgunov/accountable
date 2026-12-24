@@ -30,9 +30,7 @@ def test_changing_the_main_contact_moves_the_deal_history(client, make):
 
     client.patch(f"/api/deals/{deal['id']}", json={"contact_id": second["id"]})
     assert client.get(f"/api/contacts/{first['id']}").json()["timeline"] == []
-    assert [t["description"] for t in client.get(f"/api/contacts/{second['id']}").json()["timeline"]] == [
-        "Deal note"
-    ]
+    assert [t["description"] for t in client.get(f"/api/contacts/{second['id']}").json()["timeline"]] == ["Deal note"]
 
 
 def test_organization_timeline_combines_contacts_and_deals(client, make):

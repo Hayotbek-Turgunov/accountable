@@ -46,7 +46,11 @@ export function FollowUps({ data, onLog }: { data: Dashboard; onLog: () => void 
       ) : (
         <div>
           {items.map((a) => (
-            <div key={a.id} className={`task ${a.follow_up_state === "overdue" ? "overdue" : ""}`} data-state={a.follow_up_state}>
+            <div
+              key={a.id}
+              className={`task ${a.follow_up_state === "overdue" ? "overdue" : ""}`}
+              data-state={a.follow_up_state}
+            >
               <input
                 type="checkbox"
                 className="box"

@@ -1,24 +1,46 @@
 """The sample data (spec 6.10). Every date is relative to the day it's loaded."""
+
 import random
 from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import Connection, delete, insert, select, update
 
 from app import rules
+from app.db import inserted_id
 from app.tables import ALL_TABLES, activities, contacts, deals, organizations
 
 ORGANIZATIONS = [
-    ("Atlas Manufacturing", "atlasmfg.com", "Manufacturing", "Family-owned, three plants in the Midwest. Slow to decide, loyal once they buy."),
+    (
+        "Atlas Manufacturing",
+        "atlasmfg.com",
+        "Manufacturing",
+        "Family-owned, three plants in the Midwest. Slow to decide, loyal once they buy.",
+    ),
     ("Kestrel Software", "kestrel.io", "Software", "Series B. Growing the support team fast."),
-    ("Northwind Clinics", "northwindclinics.org", "Healthcare", "Twelve outpatient clinics. Procurement goes through the regional office."),
-    ("Brightline Retail", "brightline.shop", "Retail", "Forty stores and a busy online shop. Peak season is November to January."),
+    (
+        "Northwind Clinics",
+        "northwindclinics.org",
+        "Healthcare",
+        "Twelve outpatient clinics. Procurement goes through the regional office.",
+    ),
+    (
+        "Brightline Retail",
+        "brightline.shop",
+        "Retail",
+        "Forty stores and a busy online shop. Peak season is November to January.",
+    ),
     ("Harbor Logistics", "harborlogistics.com", "Logistics", "Freight forwarding and warehousing on the east coast."),
     ("Cobalt Finance", "cobaltfinance.com", "Finance", "Mid-sized lender. Security review needed for anything new."),
     ("Lumen Health", "lumenhealth.com", "Healthcare", "Digital health start-up with a small, technical team."),
     ("Orchard Foods", "orchardfoods.co", "Retail", "Regional grocery chain moving its ordering online."),
     ("Meridian Freight", "meridianfreight.com", "Logistics", "Trucking company with about 300 vehicles."),
     ("Granite Works", "graniteworks.com", "Manufacturing", None),
-    ("Pinecrest Capital", "pinecrestcapital.com", "Finance", "Wealth management firm. Partners make the decisions together."),
+    (
+        "Pinecrest Capital",
+        "pinecrestcapital.com",
+        "Finance",
+        "Wealth management firm. Partners make the decisions together.",
+    ),
     ("Tidewater Systems", "tidewater.dev", "Software", "Builds scheduling software for field teams."),
 ]
 
@@ -163,48 +185,97 @@ def _at(day: date, hour: int, minute: int = 0) -> datetime:
     return datetime.combine(day, time(hour, minute))
 
 
-def seed(connection: Connection, today: date | None = None, now: datetime | None = None) -> None:
-    """Replaces everything with fresh sample data."""
-    today = today or date.today()
-    now = now or datetime.now().replace(microsecond=0)
-    if now.date() != today:
-        now = _at(today, 12)
-    rng = random.Random(2026)
-    empty_all(connection)
+PATH_TO = {
+    "new": ["new"],
+    "qualified": ["new", "qualified"],
+    "proposal": ["new", "qualified", "proposal"],
+    "negotiation": ["new", "qualified", "proposal", "negotiation"],
+}
 
-    def stamp(moment: datetime) -> dict:
-        return {"created_at": moment, "updated_at": moment}
+RECENT_ENTRIES = [
+    ("call", "Talked through the rollout timeline", timedelta(hours=4), 0),
+    ("email", "Sent the pricing sheet", timedelta(hours=6), 14),
+    ("note", "Budget approved for next quarter", timedelta(days=1, hours=2), 12),
+    ("call", "Left a voicemail", timedelta(days=2, hours=1), 14),
+    ("email", "Shared a case study", timedelta(days=2, hours=5), 17),
+]
 
-    def past(days: int, hour: int = 10) -> datetime:
+# A follow-up points at a deal by name or at a contact by index, and is due this many days from today.
+FOLLOW_UP_ENTRIES: list[tuple[str, str, str | int, int]] = [
+    ("email", FOLLOW_UPS[0], "Fleet telematics rollout", -4),
+    ("call", FOLLOW_UPS[1], 14, -2),
+    ("note", FOLLOW_UPS[6], "Cobalt Finance risk module", -6),
+    ("call", FOLLOW_UPS[2], "Northwind Clinics renewal", 0),
+    ("email", FOLLOW_UPS[3], "Brightline Retail POS upgrade", 6),
+    ("call", "Intro call", 9, 13),
+    ("note", FOLLOW_UPS[4], "Atlas Manufacturing ERP link", 3),
+    ("email", FOLLOW_UPS[5], "Cobalt mobile banking", 10),
+    ("call", "Check in after the trial", "Lumen analytics", 30),
+]
+
+
+def _stamp(moment: datetime) -> dict:
+    return {"created_at": moment, "updated_at": moment}
+
+
+class _Seeder:
+    def __init__(self, connection: Connection, today: date, now: datetime) -> None:
+        self.connection = connection
+        self.today = today
+        self.now = now
+        self.rng = random.Random(2026)
+        self.org_ids: list[int] = []
+        self.contact_ids: list[int] = []
+        self.contact_org: list[int] = []
+
+    def run(self) -> None:
+        empty_all(self.connection)
+        year_ago = self._past(400)
+        self._add_organizations(year_ago)
+        self._add_contacts(year_ago)
+        self._add_won_deals()
+        self._add_lost_deals()
+        self._add_open_deals()
+        self._add_contact_activity()
+        self._add_recent_activity()
+        self._add_follow_ups()
+        self._order_columns()
+
+    def _past(self, days: int, hour: int = 10) -> datetime:
         """A moment `days` before today, never later than now."""
-        return min(_at(today - timedelta(days=days), hour, rng.choice([0, 15, 30, 45])), now - timedelta(minutes=5))
+        moment = _at(self.today - timedelta(days=days), hour, self.rng.choice([0, 15, 30, 45]))
+        return min(moment, self.now - timedelta(minutes=5))
 
-    year_ago = past(400)
-    org_ids = []
-    for name, website, industry, notes in ORGANIZATIONS:
-        values = {"name": name, "website": website, "industry": industry, "notes": notes, **stamp(year_ago)}
-        org_ids.append(connection.execute(insert(organizations).values(**values)).inserted_primary_key[0])
+    def _random_entry(self) -> tuple[str, str]:
+        kind = self.rng.choice(["note", "call", "email"])
+        return kind, self.rng.choice({"note": NOTES, "call": CALLS, "email": EMAILS}[kind])
 
-    contact_ids = []
-    contact_org = []
-    for index, (first, last, title, org) in enumerate(CONTACTS):
-        email_name = f"{first}.{last}".lower().replace("'", "")
-        domain = ORGANIZATIONS[org][1]
-        values = {
-            "first_name": first,
-            "last_name": last,
-            "job_title": title,
-            "email": f"{email_name}@{domain}",
-            "phone": f"+1 555 {rng.randint(100, 999)} {rng.randint(1000, 9999)}",
-            "organization_id": org_ids[org],
-            "status": "qualified" if index in QUALIFIED else "lead",
-            **stamp(year_ago),
-        }
-        contact_ids.append(connection.execute(insert(contacts).values(**values)).inserted_primary_key[0])
-        contact_org.append(org_ids[org])
+    def _add_organizations(self, created: datetime) -> None:
+        for name, website, industry, notes in ORGANIZATIONS:
+            values = {"name": name, "website": website, "industry": industry, "notes": notes, **_stamp(created)}
+            self.org_ids.append(inserted_id(self.connection.execute(insert(organizations).values(**values))))
 
-    def add_activity(kind: str, description: str, occurred_at: datetime, *, contact=None, deal=None, **extra):
-        connection.execute(
+    def _add_contacts(self, created: datetime) -> None:
+        for index, (first, last, title, org) in enumerate(CONTACTS):
+            email_name = f"{first}.{last}".lower().replace("'", "")
+            domain = ORGANIZATIONS[org][1]
+            values = {
+                "first_name": first,
+                "last_name": last,
+                "job_title": title,
+                "email": f"{email_name}@{domain}",
+                "phone": f"+1 555 {self.rng.randint(100, 999)} {self.rng.randint(1000, 9999)}",
+                "organization_id": self.org_ids[org],
+                "status": "qualified" if index in QUALIFIED else "lead",
+                **_stamp(created),
+            }
+            self.contact_ids.append(inserted_id(self.connection.execute(insert(contacts).values(**values))))
+            self.contact_org.append(self.org_ids[org])
+
+    def _add_activity(
+        self, kind: str, description: str, occurred_at: datetime, *, contact=None, deal=None, **extra
+    ) -> None:
+        self.connection.execute(
             insert(activities).values(
                 type=kind,
                 description=description,
@@ -213,13 +284,13 @@ def seed(connection: Connection, today: date | None = None, now: datetime | None
                 deal_id=deal,
                 done=extra.pop("done", False),
                 **extra,
-                **stamp(occurred_at),
+                **_stamp(occurred_at),
             )
         )
 
-    def add_deal(name, contact_index, stage, value, close_date, created_at) -> int:
-        contact_id = contact_ids[contact_index] if contact_index is not None else None
-        org_id = contact_org[contact_index] if contact_index is not None else org_ids[0]
+    def _add_deal(self, name, contact_index, stage, value, close_date, created_at) -> int:
+        contact_id = self.contact_ids[contact_index] if contact_index is not None else None
+        org_id = self.contact_org[contact_index] if contact_index is not None else self.org_ids[0]
         values = {
             "name": name,
             "organization_id": org_id,
@@ -229,117 +300,115 @@ def seed(connection: Connection, today: date | None = None, now: datetime | None
             "probability": rules.default_probability(stage),
             "close_date": close_date,
             "position": 0,
-            **stamp(created_at),
+            **_stamp(created_at),
         }
-        return connection.execute(insert(deals).values(**values)).inserted_primary_key[0]
+        return inserted_id(self.connection.execute(insert(deals).values(**values)))
 
-    def walk(deal_id, path: list[str], start: datetime, end: datetime) -> None:
+    def _walk(self, deal_id: int, path: list[str], start: datetime, end: datetime) -> None:
         """Stage change entries along `path`, spread from start to end."""
         steps = len(path) - 1
         for i in range(steps):
             moment = start + (end - start) * (i + 1) / steps
-            moment = min(moment.replace(microsecond=0), now - timedelta(minutes=5))
-            add_activity(rules.STAGE_CHANGE, rules.stage_change_text(path[i], path[i + 1]), moment, deal=deal_id)
+            moment = min(moment.replace(microsecond=0), self.now - timedelta(minutes=5))
+            self._add_activity(rules.STAGE_CHANGE, rules.stage_change_text(path[i], path[i + 1]), moment, deal=deal_id)
 
-    def chatter(deal_id, start: datetime, end: datetime, count: int) -> None:
+    def _chatter(self, deal_id: int, start: datetime, end: datetime, count: int) -> None:
         for _ in range(count):
-            moment = start + (end - start) * rng.uniform(0.05, 0.95)
+            moment = start + (end - start) * self.rng.uniform(0.05, 0.95)
             moment = moment.replace(second=0, microsecond=0)
-            kind = rng.choice(["note", "call", "email"])
-            text = rng.choice({"note": NOTES, "call": CALLS, "email": EMAILS}[kind])
-            add_activity(kind, text, moment, deal=deal_id)
+            kind = self.rng.choice(["note", "call", "email"])
+            text = self.rng.choice({"note": NOTES, "call": CALLS, "email": EMAILS}[kind])
+            self._add_activity(kind, text, moment, deal=deal_id)
 
-    path_to = {
-        "new": ["new"],
-        "qualified": ["new", "qualified"],
-        "proposal": ["new", "qualified", "proposal"],
-        "negotiation": ["new", "qualified", "proposal", "negotiation"],
-    }
+    def _add_won_deals(self) -> None:
+        """Won deals, spread over the last 12 months. The one this month closed a few days ago."""
+        for name, contact_index, value, months_ago in WON:
+            if months_ago == 0:
+                closed = self.today - timedelta(days=min(self.today.day - 1, 4))
+            else:
+                closed = rules.add_months(self.today, -months_ago) + timedelta(days=self.rng.randint(4, 24))
+            won_at = min(_at(closed, 15), self.now - timedelta(hours=3))
+            created = won_at - timedelta(days=self.rng.randint(50, 90))
+            deal_id = self._add_deal(name, contact_index, "won", value, closed, created)
+            self._walk(deal_id, ["proposal", "negotiation", "won"], created, won_at)
+            self._chatter(deal_id, created, won_at, 1)
+            self.connection.execute(
+                update(contacts).where(contacts.c.id == self.contact_ids[contact_index]).values(status="customer")
+            )
 
-    # Won deals, spread over the last 12 months. The one this month closed a few days ago.
-    for name, contact_index, value, months_ago in WON:
-        if months_ago == 0:
-            closed = today - timedelta(days=min(today.day - 1, 4))
-        else:
-            closed = rules.add_months(today, -months_ago) + timedelta(days=rng.randint(4, 24))
-        won_at = min(_at(closed, 15), now - timedelta(hours=3))
-        created = won_at - timedelta(days=rng.randint(50, 90))
-        deal_id = add_deal(name, contact_index, "won", value, closed, created)
-        walk(deal_id, ["proposal", "negotiation", "won"], created, won_at)
-        chatter(deal_id, created, won_at, 1)
-        connection.execute(update(contacts).where(contacts.c.id == contact_ids[contact_index]).values(status="customer"))
+    def _add_lost_deals(self) -> None:
+        """Each keeps its old expected close date; the "Moved to Lost" entry dates the loss (C1)."""
+        for name, contact_index, value, lost_from, months_ago in LOST:
+            lost_on = rules.add_months(self.today, -months_ago) + timedelta(days=self.rng.randint(3, 20))
+            lost_on = min(lost_on, self.today - timedelta(days=2))
+            lost_at = _at(lost_on, 11)
+            created = lost_at - timedelta(days=self.rng.randint(40, 80))
+            close_date = lost_on + timedelta(days=self.rng.randint(10, 40))
+            deal_id = self._add_deal(name, contact_index, "lost", value, close_date, created)
+            self._walk(deal_id, [*PATH_TO[lost_from], "lost"], created, lost_at)
+            self._chatter(deal_id, created, lost_at, 1)
 
-    # Lost deals. Each keeps its old expected close date; the "Moved to Lost" entry dates the loss (C1).
-    for name, contact_index, value, lost_from, months_ago in LOST:
-        lost_on = rules.add_months(today, -months_ago) + timedelta(days=rng.randint(3, 20))
-        lost_on = min(lost_on, today - timedelta(days=2))
-        lost_at = _at(lost_on, 11)
-        created = lost_at - timedelta(days=rng.randint(40, 80))
-        deal_id = add_deal(name, contact_index, "lost", value, lost_on + timedelta(days=rng.randint(10, 40)), created)
-        walk(deal_id, [*path_to[lost_from], "lost"], created, lost_at)
-        chatter(deal_id, created, lost_at, 1)
+    def _add_open_deals(self) -> None:
+        """Expected to close over the next six months, with a few running late."""
+        recent_moves = iter([timedelta(hours=2), timedelta(days=3, hours=1), timedelta(days=6)])
+        for name, contact_index, stage, value, days in OPEN:
+            created = self._past(self.rng.randint(30, 110))
+            deal_id = self._add_deal(name, contact_index, stage, value, self.today + timedelta(days=days), created)
+            if stage != "new":
+                # The latest move of a few deals happened in the last few days.
+                last_move = self.now - next(recent_moves, timedelta(days=self.rng.randint(8, 25)))
+                self._walk(deal_id, PATH_TO[stage], created, max(last_move, created + timedelta(days=1)))
+            self._chatter(deal_id, created, self.now - timedelta(days=1), 1)
 
-    # Open deals, expected to close over the next six months, with a few running late.
-    recent_moves = iter([timedelta(hours=2), timedelta(days=3, hours=1), timedelta(days=6)])
-    for name, contact_index, stage, value, days in OPEN:
-        created = past(rng.randint(30, 110))
-        deal_id = add_deal(name, contact_index, stage, value, today + timedelta(days=days), created)
-        if stage != "new":
-            # The latest move of a few deals happened in the last few days.
-            last_move = now - next(recent_moves, timedelta(days=rng.randint(8, 25)))
-            walk(deal_id, path_to[stage], created, max(last_move, created + timedelta(days=1)))
-        chatter(deal_id, created, now - timedelta(days=1), 1)
+    def _add_contact_activity(self) -> None:
+        """Notes, calls and emails on every third contact, over the past year."""
+        for index, contact_id in enumerate(self.contact_ids):
+            if index % 3 == 0:
+                moment = self._past(self.rng.randint(5, 330), self.rng.randint(9, 17))
+                kind = self.rng.choice(["note", "call", "email"])
+                text = self.rng.choice({"note": NOTES, "call": CALLS, "email": EMAILS}[kind])
+                self._add_activity(kind, text, moment, contact=contact_id)
 
-    # Notes, calls and emails on every third contact, over the past year.
-    for index, contact_id in enumerate(contact_ids):
-        if index % 3 == 0:
-            moment = past(rng.randint(5, 330), rng.randint(9, 17))
-            kind = rng.choice(["note", "call", "email"])
-            add_activity(kind, rng.choice({"note": NOTES, "call": CALLS, "email": EMAILS}[kind]), moment, contact=contact_id)
+    def _add_recent_activity(self) -> None:
+        """A handful of very recent entries, so the dashboard's recent activity looks alive."""
+        for kind, text, ago, contact_index in RECENT_ENTRIES:
+            self._add_activity(kind, text, self.now - ago, contact=self.contact_ids[contact_index])
 
-    # A handful of very recent entries, so the dashboard's recent activity looks alive.
-    recent = [
-        ("call", "Talked through the rollout timeline", timedelta(hours=4), 0),
-        ("email", "Sent the pricing sheet", timedelta(hours=6), 14),
-        ("note", "Budget approved for next quarter", timedelta(days=1, hours=2), 12),
-        ("call", "Left a voicemail", timedelta(days=2, hours=1), 14),
-        ("email", "Shared a case study", timedelta(days=2, hours=5), 17),
-    ]
-    for kind, text, ago, contact_index in recent:
-        add_activity(kind, text, now - ago, contact=contact_ids[contact_index])
-
-    # Follow-ups: some overdue, some coming up, some already done.
-    open_deal_ids = {
-        name: deal_id
-        for name, deal_id in connection.execute(select(deals.c.name, deals.c.id).where(deals.c.stage.in_(rules.OPEN_STAGES)))
-    }
-    follow_ups = [
-        ("email", FOLLOW_UPS[0], "deal", "Fleet telematics rollout", -4),
-        ("call", FOLLOW_UPS[1], "contact", 14, -2),
-        ("note", FOLLOW_UPS[6], "deal", "Cobalt Finance risk module", -6),
-        ("call", FOLLOW_UPS[2], "deal", "Northwind Clinics renewal", 0),
-        ("email", FOLLOW_UPS[3], "deal", "Brightline Retail POS upgrade", 6),
-        ("call", "Intro call", "contact", 9, 13),
-        ("note", FOLLOW_UPS[4], "deal", "Atlas Manufacturing ERP link", 3),
-        ("email", FOLLOW_UPS[5], "deal", "Cobalt mobile banking", 10),
-        ("call", "Check in after the trial", "deal", "Lumen analytics", 30),
-    ]
-    for kind, text, kind_of_record, ref, due_in in follow_ups:
-        logged = now - timedelta(days=max(2, -due_in + 5), hours=rng.randint(1, 5))
-        target = {"deal": open_deal_ids[ref]} if kind_of_record == "deal" else {"contact": contact_ids[ref]}
-        add_activity(kind, text, logged, follow_up_date=today + timedelta(days=due_in), **target)
-    for days_ago in (12, 25, 40):
-        moment = past(days_ago + 7)
-        add_activity(
-            "call", "Confirm the delivery date", moment,
-            contact=contact_ids[rng.randrange(len(contact_ids))],
-            follow_up_date=today - timedelta(days=days_ago), done=True,
+    def _add_follow_ups(self) -> None:
+        """Some overdue, some coming up, some already done."""
+        open_deals = self.connection.execute(
+            select(deals.c.name, deals.c.id).where(deals.c.stage.in_(rules.OPEN_STAGES))
         )
+        open_deal_ids = {name: deal_id for name, deal_id in open_deals}
+        for kind, text, ref, due_in in FOLLOW_UP_ENTRIES:
+            logged = self.now - timedelta(days=max(2, -due_in + 5), hours=self.rng.randint(1, 5))
+            target = {"deal": open_deal_ids[ref]} if isinstance(ref, str) else {"contact": self.contact_ids[ref]}
+            self._add_activity(kind, text, logged, follow_up_date=self.today + timedelta(days=due_in), **target)
+        for days_ago in (12, 25, 40):
+            moment = self._past(days_ago + 7)
+            self._add_activity(
+                "call",
+                "Confirm the delivery date",
+                moment,
+                contact=self.contact_ids[self.rng.randrange(len(self.contact_ids))],
+                follow_up_date=self.today - timedelta(days=days_ago),
+                done=True,
+            )
 
-    # Positions within each column: soonest close date at the top.
-    for stage in rules.STAGES:
-        ids = connection.scalars(
-            select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.close_date, deals.c.id)
-        ).all()
-        for position, deal_id in enumerate(ids):
-            connection.execute(update(deals).where(deals.c.id == deal_id).values(position=position))
+    def _order_columns(self) -> None:
+        """Positions within each column: soonest close date at the top."""
+        for stage in rules.STAGES:
+            ids = self.connection.scalars(
+                select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.close_date, deals.c.id)
+            ).all()
+            for position, deal_id in enumerate(ids):
+                self.connection.execute(update(deals).where(deals.c.id == deal_id).values(position=position))
+
+
+def seed(connection: Connection, today: date | None = None, now: datetime | None = None) -> None:
+    """Replaces everything with fresh sample data."""
+    today = today or date.today()
+    now = now or datetime.now().replace(microsecond=0)
+    if now.date() != today:
+        now = _at(today, 12)
+    _Seeder(connection, today, now).run()

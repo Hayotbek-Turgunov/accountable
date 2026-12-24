@@ -1,4 +1,4 @@
-The MVP is built, following `docs/changes/mvp/plan.md`. `npm test` passes (101 backend, 21 frontend, 33 end-to-end), and Claude has walked through the app end to end in Chrome. The dashboard has been measured against mockup B at 1440px and lines up with it. Screenshots are in `.playwright-mcp/compare/`. It's waiting for the product owner's own check (D21).
+The MVP is built, following `docs/changes/mvp/plan.md`. `npm test` passes (101 backend, 250 frontend, 33 end-to-end), and Claude has walked through the app end to end in Chrome. The dashboard has been measured against mockup B at 1440px and lines up with it. Screenshots are in `.playwright-mcp/compare/`. It's waiting for the product owner's own check (D21).
 
 ## How to run it
 
@@ -58,3 +58,7 @@ A second review against `docs/REVIEW.md` found no Important issues. It found the
 ## Docs reorganized (2026-12-24)
 
 `docs/spec.md` now describes the whole product as it stands and is the authority on it. The MVP's intent and plan moved to `docs/changes/mvp/`, and each later change gets its own folder in `docs/changes/`. The spec kept its requirement IDs and the numbers of sections 5 and 6, since code comments cite them. No code changed.
+
+## Quality checks (2026-12-24)
+
+`npm run check` runs formatting (Prettier, ruff format), linting (ESLint with TypeScript, React Hooks and accessibility rules, ruff check, complexity limit 15), types (tsc, ty), gitleaks and `npm test` with at least 80% unit test coverage (backend 94%, frontend 99%). `npm run check:quick` skips the end-to-end tests and `npm run format` fixes the formatting. The code was brought up to the rules without weakening any: the over-complex `ActivityForm`, `ContactForm`, `DealForm` and the seed function were split up, FastAPI dependencies use `Annotated` aliases, and about 230 frontend unit tests were added. The frontend moved from TypeScript 7.1 to 6.0 because typescript-eslint doesn't support 7. Coverage leaves out `src/main.tsx` (it only mounts the app) and `src/api/types.ts`. `gitleaks` has to be installed (`brew install gitleaks`).

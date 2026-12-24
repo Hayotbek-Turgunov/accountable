@@ -1,5 +1,15 @@
 import { useMemo, useState } from "react";
-import { Bar, CartesianGrid, ComposedChart, Line, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ReferenceArea,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import type { Dashboard } from "../../api/types";
 import { EmptyState } from "../../components/EmptyState";
 import { money, parseDate, plural, shortMoney } from "../../lib/format";
@@ -37,22 +47,22 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: { paylo
           <span className="mono">{money(p.expected ?? 0)}</span>
         </div>
       ) : (
-          <>
-              <div className="row">
-                <span>Revenue won</span>
-                <span className="mono">{money(p.revenue ?? 0)}</span>
-              </div>
-              <div className="row">
-                <span>Deals won</span>
-                <span className="mono">{p.deals ?? 0}</span>
-              </div>
-              {p.stillExpected > 0 && (
-                <div className="row">
-                  <span>Still expected</span>
-                  <span className="mono">{money(p.stillExpected)}</span>
-                </div>
-              )}
-          </>
+        <>
+          <div className="row">
+            <span>Revenue won</span>
+            <span className="mono">{money(p.revenue ?? 0)}</span>
+          </div>
+          <div className="row">
+            <span>Deals won</span>
+            <span className="mono">{p.deals ?? 0}</span>
+          </div>
+          {p.stillExpected > 0 && (
+            <div className="row">
+              <span>Still expected</span>
+              <span className="mono">{money(p.stillExpected)}</span>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -103,7 +113,9 @@ export function RevenuePanel({ data, onAdd }: { data: Dashboard; onAdd: () => vo
           {money(data.revenue_12m.value)}
         </div>
         <div className="sub">
-          <span style={{ color: "var(--sea-green-text)", fontWeight: 600 }}>{plural(data.revenue_12m.count, "deal")}</span>{" "}
+          <span style={{ color: "var(--sea-green-text)", fontWeight: 600 }}>
+            {plural(data.revenue_12m.count, "deal")}
+          </span>{" "}
           {firstWon ? `won since ${parseDate(firstWon.month).toLocaleString("en-US", { month: "long" })}` : "won"}
         </div>
         <div className="stats">
@@ -180,10 +192,31 @@ export function RevenuePanel({ data, onAdd }: { data: Dashboard; onAdd: () => vo
                     fill={CERULEAN}
                     fillOpacity={0.05}
                     stroke="none"
-                    label={{ value: "Next 6 months", position: "insideTopLeft", fill: "#0B6E8F", fontSize: 11, fontWeight: 600 }}
+                    label={{
+                      value: "Next 6 months",
+                      position: "insideTopLeft",
+                      fill: "#0B6E8F",
+                      fontSize: 11,
+                      fontWeight: 600,
+                    }}
                   />
-                  <XAxis dataKey="key" tickFormatter={(key: string) => points.find((p) => p.key === key)?.label ?? ""} tick={{ fill: INK_MUTED, fontSize: 11 }} axisLine={false} tickLine={false} interval={0} tickMargin={12} />
-                  <YAxis yAxisId="money" tickFormatter={shortMoney} tick={{ fill: INK_MUTED, fontSize: 11 }} axisLine={false} tickLine={false} width={52} />
+                  <XAxis
+                    dataKey="key"
+                    tickFormatter={(key: string) => points.find((p) => p.key === key)?.label ?? ""}
+                    tick={{ fill: INK_MUTED, fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                    interval={0}
+                    tickMargin={12}
+                  />
+                  <YAxis
+                    yAxisId="money"
+                    tickFormatter={shortMoney}
+                    tick={{ fill: INK_MUTED, fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={52}
+                  />
                   <YAxis
                     yAxisId="count"
                     orientation="right"
@@ -196,7 +229,16 @@ export function RevenuePanel({ data, onAdd }: { data: Dashboard; onAdd: () => vo
                     label={{ value: "Deals", angle: 90, position: "insideRight", fill: INK_MUTED, fontSize: 11, dx: 6 }}
                   />
                   <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(7,59,76,.04)" }} />
-                  <Bar yAxisId="count" dataKey="deals" name="Deals won" fill={MARIGOLD} fillOpacity={0.9} radius={[4, 4, 0, 0]} maxBarSize={26} isAnimationActive={false} />
+                  <Bar
+                    yAxisId="count"
+                    dataKey="deals"
+                    name="Deals won"
+                    fill={MARIGOLD}
+                    fillOpacity={0.9}
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={26}
+                    isAnimationActive={false}
+                  />
                   <Line
                     yAxisId="money"
                     dataKey="revenue"

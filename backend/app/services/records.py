@@ -1,12 +1,13 @@
 """Reading and writing organizations, contacts and activities, plus the shapes the API returns."""
+
 from datetime import date, datetime, timedelta
 
 from sqlalchemy import Connection, and_, case, func, insert, or_, select, update
 
 from app import rules
+from app.db import inserted_id
 from app.errors import FieldError, Locked, NotFound
 from app.tables import activities, contacts, deals, organizations
-
 
 # The largest integer SQLite stores. A bigger ID can't belong to any record, and SQLite would refuse it.
 MAX_ID = 2**63 - 1
@@ -45,9 +46,7 @@ def org_dict(row) -> dict:
 
 def list_organizations(conn: Connection, q: str | None = None) -> list[dict]:
     contact_counts = (
-        select(contacts.c.organization_id, func.count().label("n"))
-        .group_by(contacts.c.organization_id)
-        .subquery()
+        select(contacts.c.organization_id, func.count().label("n")).group_by(contacts.c.organization_id).subquery()
     )
     open_deals = (
         select(
@@ -95,7 +94,7 @@ def get_organization_row(conn: Connection, org_id: int):
 
 def create_organization(conn: Connection, fields: dict, now: datetime) -> int:
     result = conn.execute(insert(organizations).values(**fields, created_at=now, updated_at=now))
-    return result.inserted_primary_key[0]
+    return inserted_id(result)
 
 
 def update_organization(conn: Connection, org_id: int, fields: dict, now: datetime) -> None:
@@ -156,7 +155,9 @@ def get_contact_row(conn: Connection, contact_id: int):
 
 def _check_organization(conn: Connection, org_id: int | None) -> None:
     if org_id is not None:
-        exists = can_exist(org_id) and conn.execute(select(organizations.c.id).where(organizations.c.id == org_id)).first()
+        exists = (
+            can_exist(org_id) and conn.execute(select(organizations.c.id).where(organizations.c.id == org_id)).first()
+        )
         if not exists:
             raise FieldError("organization_id", "That organization doesn't exist")
 
@@ -164,7 +165,7 @@ def _check_organization(conn: Connection, org_id: int | None) -> None:
 def create_contact(conn: Connection, fields: dict, now: datetime) -> int:
     _check_organization(conn, fields["organization_id"])
     result = conn.execute(insert(contacts).values(**fields, created_at=now, updated_at=now))
-    return result.inserted_primary_key[0]
+    return inserted_id(result)
 
 
 def update_contact(conn: Connection, contact_id: int, fields: dict, now: datetime) -> None:
@@ -239,14 +240,17 @@ def create_activity(conn: Connection, fields: dict, now: datetime) -> int:
     if (contact_id is None) == (deal_id is None):
         raise FieldError("record", "An activity belongs to one contact or one deal")
     if contact_id is not None:
-        if not can_exist(contact_id) or conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is None:
+        if (
+            not can_exist(contact_id)
+            or conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is None
+        ):
             raise FieldError("contact_id", "That contact doesn't exist")
     if deal_id is not None:
         if not can_exist(deal_id) or conn.execute(select(deals.c.id).where(deals.c.id == deal_id)).first() is None:
             raise FieldError("deal_id", "That deal doesn't exist")
     values = {**fields, "occurred_at": fields.get("occurred_at") or now}
     result = conn.execute(insert(activities).values(**values, created_at=now, updated_at=now))
-    return result.inserted_primary_key[0]
+    return inserted_id(result)
 
 
 def _check_unlocked(row) -> None:

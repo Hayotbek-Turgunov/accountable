@@ -15,5 +15,13 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     css: false,
+    coverage: {
+      provider: "v8",
+      include: ["src/**"],
+      // main.tsx only mounts the app, and types.ts has no code.
+      exclude: ["src/**/*.test.*", "src/test/**", "src/main.tsx", "src/api/types.ts"],
+      reporter: ["text-summary", "text"],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 });

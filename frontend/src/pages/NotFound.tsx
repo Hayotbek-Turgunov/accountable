@@ -8,7 +8,9 @@ export default function NotFound() {
       <div className="panel">
         <div className="empty-state">
           <p>There's nothing at this address.</p>
-          <Link to="/" className="btn">Go to the dashboard</Link>
+          <Link to="/" className="btn">
+            Go to the dashboard
+          </Link>
         </div>
       </div>
     </>

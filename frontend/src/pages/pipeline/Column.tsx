@@ -20,7 +20,13 @@ export function Column({ stage, deals, onAdd, onOpen }: Props) {
           <span className="count" data-testid="column-count">
             {totals.count}
           </span>
-          <button type="button" className="icon-btn" aria-label={`Add a deal to ${STAGE_LABELS[stage]}`} title="New deal" onClick={() => onAdd(stage)}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={`Add a deal to ${STAGE_LABELS[stage]}`}
+            title="New deal"
+            onClick={() => onAdd(stage)}
+          >
             <Plus size={16} />
           </button>
         </div>
@@ -29,7 +35,10 @@ export function Column({ stage, deals, onAdd, onOpen }: Props) {
           <div>
             {isOpen(stage) ? (
               <>
-                expected <span className="mono" data-testid="column-expected">{money(totals.expected)}</span>
+                expected{" "}
+                <span className="mono" data-testid="column-expected">
+                  {money(totals.expected)}
+                </span>
               </>
             ) : stage === "won" ? (
               "won"

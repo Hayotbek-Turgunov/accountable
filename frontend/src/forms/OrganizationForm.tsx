@@ -5,7 +5,15 @@ import { Modal } from "../components/Modal";
 import { useToast } from "../components/Toast";
 import { Field, FormFooter, serverErrors } from "./Field";
 
-export function OrganizationForm({ organization, onClose, onSaved }: { organization?: Organization; onClose: () => void; onSaved?: (org: Organization) => void }) {
+export function OrganizationForm({
+  organization,
+  onClose,
+  onSaved,
+}: {
+  organization?: Organization;
+  onClose: () => void;
+  onSaved?: (org: Organization) => void;
+}) {
   const [values, setValues] = useState({
     name: organization?.name ?? "",
     website: organization?.website ?? "",
@@ -15,7 +23,8 @@ export function OrganizationForm({ organization, onClose, onSaved }: { organizat
   const [errors, setErrors] = useState<Record<string, string>>({});
   const save = useSave<Organization>("organizations");
   const notify = useToast();
-  const set = (field: keyof typeof values) => (e: { target: { value: string } }) => setValues((v) => ({ ...v, [field]: e.target.value }));
+  const set = (field: keyof typeof values) => (e: { target: { value: string } }) =>
+    setValues((v) => ({ ...v, [field]: e.target.value }));
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -45,7 +54,12 @@ export function OrganizationForm({ organization, onClose, onSaved }: { organizat
             <input value={values.website} onChange={set("website")} placeholder="example.com" autoComplete="off" />
           </Field>
           <Field label="Industry" error={errors.industry}>
-            <input value={values.industry} onChange={set("industry")} placeholder="Software, Retail..." autoComplete="off" />
+            <input
+              value={values.industry}
+              onChange={set("industry")}
+              placeholder="Software, Retail..."
+              autoComplete="off"
+            />
           </Field>
           <Field label="Notes" error={errors.notes} full>
             <textarea value={values.notes} onChange={set("notes")} rows={3} />

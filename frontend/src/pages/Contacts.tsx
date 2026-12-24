@@ -31,7 +31,12 @@ const columns: Column<Contact>[] = [
   { id: "job_title", header: "Job title", value: (c) => c.job_title },
   { id: "email", header: "Email", value: (c) => c.email },
   { id: "phone", header: "Phone", value: (c) => c.phone, cell: (c) => <span className="mono">{c.phone}</span> },
-  { id: "status", header: "Status", value: (c) => STATUS_ORDER[c.status], cell: (c) => <StatusChip status={c.status} /> },
+  {
+    id: "status",
+    header: "Status",
+    value: (c) => STATUS_ORDER[c.status],
+    cell: (c) => <StatusChip status={c.status} />,
+  },
 ];
 
 const FILTERS: { value: Status | "all"; label: string }[] = [
@@ -48,7 +53,7 @@ export default function Contacts() {
   const [deleting, setDeleting] = useState<Contact | null>(null);
   const navigate = useNavigate();
   const { data, isPending } = useContacts(q);
-  const all = data ?? [];
+  const all = useMemo(() => data ?? [], [data]);
   const rows = useMemo(() => (status === "all" ? all : all.filter((c) => c.status === status)), [all, status]);
   const counts = useMemo(() => {
     const result: Record<string, number> = { all: all.length, lead: 0, qualified: 0, customer: 0 };
@@ -85,7 +90,12 @@ export default function Contacts() {
               <SearchBox placeholder="Search by name, email or job title" onSearch={setQ} />
               <div className="seg" role="group" aria-label="Filter by status">
                 {FILTERS.map((f) => (
-                  <button key={f.value} type="button" aria-pressed={status === f.value} onClick={() => setStatus(f.value)}>
+                  <button
+                    key={f.value}
+                    type="button"
+                    aria-pressed={status === f.value}
+                    onClick={() => setStatus(f.value)}
+                  >
                     {f.label} <span className="count">{counts[f.value]}</span>
                   </button>
                 ))}
@@ -110,7 +120,15 @@ export default function Contacts() {
         )}
       </section>
       {editing && <ContactForm contact={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
-      {deleting && <DeleteRecord kind="contacts" id={deleting.id} name={deleting.name} onDone={() => setDeleting(null)} onCancel={() => setDeleting(null)} />}
+      {deleting && (
+        <DeleteRecord
+          kind="contacts"
+          id={deleting.id}
+          name={deleting.name}
+          onDone={() => setDeleting(null)}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
     </>
   );
 }

@@ -3,7 +3,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Connection, Engine, create_engine, event
+from sqlalchemy import Connection, CursorResult, Engine, create_engine, event
 
 from app.config import BACKEND_DIR
 
@@ -50,3 +50,11 @@ def get_conn() -> Iterator[Connection]:
     """FastAPI dependency: one transaction per request."""
     with get_engine().begin() as connection:
         yield connection
+
+
+def inserted_id(result: CursorResult) -> int:
+    """The id of the row an insert just created."""
+    primary_key = result.inserted_primary_key
+    if primary_key is None:
+        raise RuntimeError("The insert did not create a row")
+    return primary_key[0]

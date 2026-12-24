@@ -89,9 +89,7 @@ def test_main_contact_must_belong_to_the_organization(client, make):
     org = make.org()
     other = make.org(name="Other")
     outsider = make.contact(other["id"])
-    response = client.post(
-        "/api/deals", json={"name": "X", "organization_id": org["id"], "contact_id": outsider["id"]}
-    )
+    response = client.post("/api/deals", json={"name": "X", "organization_id": org["id"], "contact_id": outsider["id"]})
     assert response.status_code == 422
     assert "contact_id" in response.json()["errors"]
 

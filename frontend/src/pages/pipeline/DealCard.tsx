@@ -36,6 +36,8 @@ export function DealCard({ deal, onOpen }: { deal: Deal; onOpen: (deal: Deal) =>
       aria-label={deal.name}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
       onClick={() => onOpen(deal)}
       onKeyDown={(event) => {
         if (event.key === "Enter") onOpen(deal);

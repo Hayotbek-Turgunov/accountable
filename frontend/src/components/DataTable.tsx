@@ -4,6 +4,7 @@ import {
   tableFeatures,
   useTable,
   type ColumnDef,
+  type Row,
   type SortingState,
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from "lucide-react";
@@ -63,7 +64,8 @@ export function DataTable<T extends { id: number }>({
         },
         sortUndefined: "last" as const,
         sortDescFirst: false,
-        sortFn: (rowA: any, rowB: any, columnId: string) => compare(rowA.getValue(columnId), rowB.getValue(columnId)),
+        sortFn: (rowA: Row<typeof features, T>, rowB: Row<typeof features, T>, columnId: string) =>
+          compare(rowA.getValue(columnId), rowB.getValue(columnId)),
       })),
     [columns],
   );
@@ -131,12 +133,24 @@ export function DataTable<T extends { id: number }>({
                   <td className="row-actions" onClick={(event) => event.stopPropagation()}>
                     <span className="inner">
                       {onEdit && (
-                        <button type="button" className="icon-btn" aria-label={`Edit ${name}`} title="Edit" onClick={() => onEdit(original)}>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={`Edit ${name}`}
+                          title="Edit"
+                          onClick={() => onEdit(original)}
+                        >
                           <Pencil size={16} />
                         </button>
                       )}
                       {onDelete && (
-                        <button type="button" className="icon-btn danger" aria-label={`Delete ${name}`} title="Delete" onClick={() => onDelete(original)}>
+                        <button
+                          type="button"
+                          className="icon-btn danger"
+                          aria-label={`Delete ${name}`}
+                          title="Delete"
+                          onClick={() => onDelete(original)}
+                        >
                           <Trash2 size={16} />
                         </button>
                       )}

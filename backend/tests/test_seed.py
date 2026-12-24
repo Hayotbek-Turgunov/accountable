@@ -1,11 +1,11 @@
 from datetime import date
 
 import pytest
-from sqlalchemy import func, select
-
 from app import rules
 from app.seed import empty_all, seed
 from app.tables import ALL_TABLES, activities, contacts, deals, organizations
+from sqlalchemy import func, select
+
 from tests.conftest import TODAY
 
 

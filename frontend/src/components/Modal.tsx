@@ -17,21 +17,34 @@ export function Modal({ title, onClose, children, footer, narrow }: Props) {
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
-  close.current = onClose;
+
+  // Keep the latest onClose for the Escape handler without re-subscribing on every render.
+  useEffect(() => {
+    close.current = onClose;
+  });
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") close.current();
     };
     document.addEventListener("keydown", onKey);
-    const first = ref.current?.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea, [data-autofocus]");
+    const first = ref.current?.querySelector<HTMLElement>(
+      "input:not([type=hidden]), select, textarea, [data-autofocus]",
+    );
     (first ?? ref.current)?.focus();
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
   return (
     <div className="modal-backdrop">
-      <div ref={ref} className={`modal ${narrow ? "narrow" : ""}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+      <div
+        ref={ref}
+        className={`modal ${narrow ? "narrow" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
         <div className="modal-head">
           <h2 id={titleId}>{title}</h2>
           <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}>

@@ -1,4 +1,5 @@
 """Every dashboard figure, in one place (spec 6.6)."""
+
 from calendar import month_abbr
 from datetime import date
 

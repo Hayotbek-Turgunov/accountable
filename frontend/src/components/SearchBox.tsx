@@ -14,7 +14,13 @@ export function SearchBox({ placeholder, onSearch }: { placeholder: string; onSe
     <label className="search">
       <Search size={16} aria-hidden="true" />
       <span className="visually-hidden">Search</span>
-      <input className="input" type="search" placeholder={placeholder} value={text} onChange={(e) => setText(e.target.value)} />
+      <input
+        className="input"
+        type="search"
+        placeholder={placeholder}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
     </label>
   );
 }

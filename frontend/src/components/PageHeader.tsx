@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 
-export function PageHeader({ eyebrow, title, actions }: { eyebrow?: ReactNode; title: ReactNode; actions?: ReactNode }) {
+export function PageHeader({
+  eyebrow,
+  title,
+  actions,
+}: {
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  actions?: ReactNode;
+}) {
   return (
     <header className="page-header">
       <div>

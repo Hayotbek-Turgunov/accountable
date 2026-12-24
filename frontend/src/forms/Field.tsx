@@ -32,7 +32,15 @@ export function Field({
   );
 }
 
-export function FormFooter({ onCancel, saving, label = "Save" }: { onCancel: () => void; saving: boolean; label?: ReactNode }) {
+export function FormFooter({
+  onCancel,
+  saving,
+  label = "Save",
+}: {
+  onCancel: () => void;
+  saving: boolean;
+  label?: ReactNode;
+}) {
   return (
     <div className="modal-foot">
       <button type="button" className="btn quiet" onClick={onCancel}>

@@ -1,4 +1,5 @@
 """Data commands: `python -m app.cli seed` resets to the sample data, `python -m app.cli empty` deletes every record."""
+
 import sys
 
 from app.config import db_path

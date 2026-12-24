@@ -10,7 +10,13 @@ test("default probabilities", () => {
 });
 
 test("column totals, and board totals counting only open deals", () => {
-  const deals = [deal("new", 10000, 0), deal("new", 5000, 1), deal("proposal", 20000, 0), deal("won", 99000, 0), deal("lost", 7000, 0)];
+  const deals = [
+    deal("new", 10000, 0),
+    deal("new", 5000, 1),
+    deal("proposal", 20000, 0),
+    deal("won", 99000, 0),
+    deal("lost", 7000, 0),
+  ];
   expect(columnTotals(deals.filter((d) => d.stage === "new"))).toEqual({ count: 2, value: 15000, expected: 750 });
   expect(boardTotals(deals)).toEqual({ count: 3, value: 35000, expected: 750 + 8000 });
 });
@@ -34,7 +40,11 @@ test("moving within a column keeps the probability and renumbers", () => {
   const b = deal("new", 2, 1);
   const c = deal("new", 3, 2);
   const moved = groupByStage(moveDeal([a, b, c], a.id, "new", 2)).new;
-  expect(moved.map((d) => [d.id, d.position])).toEqual([[b.id, 0], [c.id, 1], [a.id, 2]]);
+  expect(moved.map((d) => [d.id, d.position])).toEqual([
+    [b.id, 0],
+    [c.id, 1],
+    [a.id, 2],
+  ]);
   expect(moved[2].probability).toBe(33);
 });
 
