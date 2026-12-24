@@ -21,7 +21,8 @@
     "check:secrets": "gitleaks git --no-banner -c .gitleaks.toml && gitleaks dir . --no-banner -c .gitleaks.toml",
     "check:static": "npm run check:format && npm run check:lint && npm run check:types && npm run check:secrets",
     "check:quick": "npm run check:static && npm run test:backend && npm run test:frontend",
-    "check": "npm run check:static && npm test"
+    "check": "npm run check:static && npm test",
+    "prepare": "if git rev-parse --git-dir >/dev/null 2>&1; then lefthook install; fi"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -33,6 +34,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
+    "lefthook": "^2.3.3",
     "prettier": "^3.10.3",
     "typescript-eslint": "^8.77.0"
   }

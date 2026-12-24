@@ -21,3 +21,9 @@ Update `docs/STATUS.md` when you finish a piece of work
 `npm run check` is the gate for every change. It runs, in order, and stops at the first failure: Prettier and `ruff format --check`, ESLint (TypeScript, React Hooks, accessibility) and `ruff check`, both with a cyclomatic complexity limit of 15 per function, `tsc` and `ty`, `gitleaks` over the history and the working tree (the git-ignored `.env` is allowed), then `npm test` with at least 80% unit test coverage on the backend and the frontend. Run it before considering any change done, and fix what it finds. Do not weaken a rule or add an ignore to get past it; ask the user first if a rule doesn't suit.
 
 `npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes the formatting. `gitleaks` must be installed (`brew install gitleaks`).
+
+## Hooks
+
+- Git, `lefthook.yml` (installed by `npm install`): the pre-commit hook formats the staged files, then runs lint, types and gitleaks on what is staged. It skips the tests, so run `npm run check` yourself before you push.
+- Claude Code, `.claude/settings.json`: when a turn ends, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick` and sends a failure back to the agent. It blocks once per turn, then lets the agent stop. It skips the run if nothing changed since the last pass.
+- Claude Code: `.claude/hooks/block-env-edits.mjs` refuses edits to `.env` and `.env.*` (not `.env.example`), through the edit tools and, as a best effort, through Bash commands that write to them.

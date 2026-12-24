@@ -62,3 +62,7 @@ A second review against `docs/REVIEW.md` found no Important issues. It found the
 ## Quality checks (2026-12-24)
 
 `npm run check` runs formatting (Prettier, ruff format), linting (ESLint with TypeScript, React Hooks and accessibility rules, ruff check, complexity limit 15), types (tsc, ty), gitleaks and `npm test` with at least 80% unit test coverage (backend 94%, frontend 99%). `npm run check:quick` skips the end-to-end tests and `npm run format` fixes the formatting. The code was brought up to the rules without weakening any: the over-complex `ActivityForm`, `ContactForm`, `DealForm` and the seed function were split up, FastAPI dependencies use `Annotated` aliases, and about 230 frontend unit tests were added. The frontend moved from TypeScript 7.1 to 6.0 because typescript-eslint doesn't support 7. Coverage leaves out `src/main.tsx` (it only mounts the app) and `src/api/types.ts`. `gitleaks` has to be installed (`brew install gitleaks`).
+
+## Hooks (2026-12-24)
+
+A lefthook pre-commit hook formats the staged files, then runs lint, types and gitleaks (about 10 seconds, no tests). Two Claude Code hooks live in `.claude/hooks/`: one runs `npm run check:quick` when the agent finishes a turn and blocks once if it fails, the other blocks edits to `.env`. Details are in AGENTS.md.

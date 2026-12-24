@@ -1,0 +1,24 @@
+# Pre-commit: format the staged files, then lint, types and secrets. No tests, so it stays quick.
+# Commands run one after another and the first failure stops the commit.
+pre-commit:
+  piped: true
+  commands:
+    format-web:
+      priority: 1
+      glob: "*.{ts,tsx,js,mjs,cjs,json,css,html,yml,yaml}"
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    format-python:
+      priority: 2
+      glob: "*.py"
+      run: uv run ruff format --force-exclude {staged_files}
+      stage_fixed: true
+    lint:
+      priority: 3
+      run: npm run check:lint
+    types:
+      priority: 4
+      run: npm run check:types
+    secrets:
+      priority: 5
+      run: gitleaks git --pre-commit --staged --no-banner --redact -c .gitleaks.toml

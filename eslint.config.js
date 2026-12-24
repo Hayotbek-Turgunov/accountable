@@ -31,7 +31,14 @@ export default tseslint.config(
     extends: [reactHooks.configs.flat.recommended, jsxA11y.flatConfigs.recommended],
   },
   {
-    files: ["e2e/**/*.ts", "playwright.config.ts", "frontend/vite.config.ts", "scripts/**/*.mjs", "eslint.config.js"],
+    files: [
+      "e2e/**/*.ts",
+      "playwright.config.ts",
+      "frontend/vite.config.ts",
+      "scripts/**/*.mjs",
+      ".claude/hooks/*.mjs",
+      "eslint.config.js",
+    ],
     languageOptions: { globals: globals.node },
   },
   prettier,
