@@ -43,7 +43,8 @@ Accountable is a business management system: a sales CRM that will grow into a f
 **Not in the product**
 
 - Sign-in, several users, or a record of who did what
-- Dark mode or a phone layout
+- A phone layout
+- Following the device's own dark mode setting (the mode is the user's choice, D36)
 - AI features
 - Email, calendar or phone integrations
 - Currencies other than US dollars
@@ -65,12 +66,13 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - **Fixed ports.** The backend uses 8000 and the frontend 5173. If either is taken, `npm run dev` stops with a clear message.
 - **Money.** Values are whole US dollars. A deal's expected revenue is rounded to the nearest dollar, and totals add up the rounded figures.
 - **Chrome only.** Google Chrome is the only browser supported and tested.
+- **Light or dark is per browser.** The choice is saved in the browser, not the database. A different browser, or cleared site data, starts in light mode, and the device's own dark mode setting is ignored (D36).
 
 ---
 
 ## 4. Decisions
 
-These explain choices that aren't obvious from the requirements. The IDs come from the MVP, and the gaps are choices that sections 5 and 6 now describe in full.
+These explain choices that aren't obvious from the requirements. The IDs come from the MVP and the dark mode change, and the gaps are choices that sections 5 and 6 now describe in full.
 
 ### 4.1 Made by the product owner
 
@@ -82,8 +84,11 @@ These explain choices that aren't obvious from the requirements. The IDs come fr
 - **D31.** Google Chrome is the only supported browser.
 - **D34.** The database schema is managed by migrations, so schema changes keep existing data.
 - **D35.** The look follows mockup B, Midnight rail (6.13).
+- **D36.** Dark mode is a toggle at the bottom of the rail. The choice is saved in the browser, so the backend and database don't change. Light mode is the default, and the device's own dark mode setting isn't followed.
+- **D37.** In dark mode the main buttons and the Won chip are Sea Green with Midnight text. In light mode they stay Midnight.
+- **D38.** In dark mode the page is `#04232E` with black panels and cards, as in the brand. Light mode looks as it did before dark mode.
 
-### 4.2 Raised as concerns during the MVP
+### 4.2 Raised as concerns during the MVP and dark mode
 
 The app was built on the recommendation for each of these. No separate answer from the product owner is recorded.
 
@@ -100,8 +105,11 @@ The app was built on the recommendation for each of these. No separate answer fr
 - **C11. Reopening a won deal** keeps its close date and its contact's customer status. The new stage's probability applies and the move is logged.
 - **C12. The line chart and bar chart share one chart**, with dollars on the left axis and deal counts on the right.
 - **C13. The chart has a "12 months / 6 months" switch** for the past period. The figures beside it don't change.
+- **C14. Dark panels sit close to the page color.** Black panels on `#04232E` are only 1.29:1 apart, and the rail's Midnight on that page is 1.35:1. Panels have no outline, so the layers read by a small difference in darkness. It follows the brand, and the product owner checks it by eye (NFR10).
+- **C15. Won and New share a color in dark mode.** Midnight, the Won color, can't be seen on black, so Won follows D37 and uses Sea Green on its chip, which is also New's color. The chips still differ (Won is solid, New is a tint), and the Won stage dot uses Sea Mist instead (6.7).
+- **C16. Small text in dark mode uses lighter shades of the brand colors**, as C7 does the other way round. Cerulean `#118AB2` is 4.13:1 on the dark page and Raspberry `#EF476F` is 4.51:1, so links and error text use lighter ones. Fills behind white text keep the light-mode shades (6.7).
 
-### 4.3 Made by Claude during the MVP
+### 4.3 Made by Claude during the MVP and dark mode
 
 - **S3.** If one edit changes both the stage and the probability, the typed probability is kept.
 - **S11.** A new deal goes to the top of its column.
@@ -110,6 +118,10 @@ The app was built on the recommendation for each of these. No separate answer fr
 - **S18.** Stage colors follow the brand's order: Sea Green, Marigold, Coral, then Cerulean. Raspberry is kept for late, overdue and delete.
 - **S20.** Default sort: organizations and contacts by name, deals by close date, earliest first.
 - **S29.** Search runs on the server and sorting in the browser.
+- **S30.** The rail stays Midnight in both modes. Its Sea Mist text and Sea Green icon already suit a dark page.
+- **S31.** The toggle is labelled with the mode it switches to: "Dark" in light mode and "Light" in dark mode.
+- **S32.** Dark mode has no shadows on panels and cards, since they can't be seen on black. Dialogs and a card being dragged keep theirs.
+- **S33.** The theme is saved under the key `accountable-theme` and a script in `index.html` applies it before the app loads, so there's no flash of light mode on reload.
 
 ---
 
@@ -178,18 +190,23 @@ The app was built on the recommendation for each of these. No separate answer fr
 - **FR34.** `npm run seed` resets to fresh sample data. `npm run empty` leaves an empty CRM.
 - **FR35.** With an empty CRM, every section shows a short empty message and a way to add the first record.
 
+**Appearance**
+
+- **FR36.** A toggle at the bottom of the navigation rail, on every page, switches between light and dark mode. The change applies at once to everything on screen: pages, tables, charts, the board, dialogs, forms and messages.
+- **FR37.** The app opens in light mode. The choice is saved in the browser and applied before the first paint, so a reload shows no flash of the other mode (D36, S33).
+
 ### 5.2 Non-functional
 
 - **NFR1. Startup:** `npm run dev` starts everything on Mac, Linux and Windows, given Node.js and uv. Once the first run has finished, no internet is needed (C8).
 - **NFR2. Persistence:** every change is saved straight away and survives a browser refresh and an app restart.
 - **NFR3. Schema changes:** every schema change is an Alembic migration that runs on startup and keeps existing data (D34).
 - **NFR4. Scale:** stays responsive with hundreds of records of each kind. Every screen should load in under a second on a normal laptop.
-- **NFR5. Browser and screen:** Google Chrome, light mode, designed for laptop and desktop screens from 1280px wide and still usable at 1024px.
-- **NFR6. Brand:** follows the brand skill: fonts, colors, surfaces, no single-edge borders, gradients used sparingly, plain wording, and money always shown with its currency. The brand comes before general design guidance.
-- **NFR7. Readability:** small text meets a 4.5:1 contrast ratio (C7).
+- **NFR5. Browser and screen:** Google Chrome, in light and dark mode, designed for laptop and desktop screens from 1280px wide and still usable at 1024px.
+- **NFR6. Brand:** follows the brand skill: fonts, colors, light and dark surfaces, no single-edge borders, gradients used sparingly, plain wording, and money always shown with its currency. The brand comes before general design guidance.
+- **NFR7. Readability:** small text meets a 4.5:1 contrast ratio in both modes (C7, C16).
 - **NFR8. Quality:** no errors in the browser console on any screen. `npm test` passes.
 - **NFR9. Test isolation:** tests use their own databases and never change the user's data.
-- **NFR10. Acceptance:** Claude checks the app end to end in Chrome, screen by screen, and the product owner then confirms (D21, D32).
+- **NFR10. Acceptance:** Claude checks the app end to end in Chrome, screen by screen and in both modes, and the product owner then confirms (D21, D32).
 
 ---
 
@@ -335,10 +352,12 @@ FastAPI under `/api`, JSON in and out.
   - The Accountable mark sits at the top in a Sea Green square.
   - Each link has a Lucide icon above a small Sea Mist label. Organizations is shortened to "Orgs".
   - The current page's link has a light Sea Mist tint behind it, white text and a Sea Green icon.
-- **Main area:** on the `#F0F4F5` page background, with 32px by 40px padding.
+  - The theme toggle (FR36) sits at the bottom, built like a link: a Moon icon above "Dark" in light mode, and a Sun icon above "Light" in dark mode (S31). It's a button that tells screen readers which mode is on, and it never shows the current-page tint.
+  - The rail looks the same in both modes (S30).
+- **Main area:** on the page color (6.7), with 32px by 40px padding.
 - **Page header:** a small context line above the title on the left, and buttons on the right.
   - The context line is the date on the dashboard, a count or short description on the tables and the pipeline, and a link back to the table on record pages.
-  - The main button is Midnight and any others beside it are white.
+  - The main button is Midnight with white text, and any others beside it are white. In dark mode the main button is Sea Green with Midnight text (D37) and the others are black.
   - The dashboard's title has an Instrument Serif italic accent: "Sales at a *glance*".
 - **Routes:** `/`, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`, and a "Page not found" page for anything else.
 - **Forms:** open in a dialog. Saving closes it, updates the screen and shows a short message ("Deal saved"). Escape, Cancel or the close button closes it without saving. A click outside doesn't, so a stray click can't lose what was typed.
@@ -352,7 +371,7 @@ The header has "Log activity" (hidden when the CRM is empty) and "New deal". Fro
 
 1. **Revenue panel**, full width, in two parts.
    - **Left, 300px:** revenue won in the last 12 months as a large figure, with the number of deals under it, then the four figures from FR27 in a two-by-two grid, each with a short line under it.
-   - **Right, the combined chart (C12):**
+   - **Right, the combined chart (C12):** its colors are the same in both modes, and its axes, grid and tooltip follow the mode.
      - Marigold bars for deals won, a solid Sea Green line with dots for revenue won, and a dashed Cerulean line for expected revenue. The months ahead have a light Cerulean tint labelled "Next 6 months".
      - A legend and the "12 months / 6 months" switch above it (C13).
      - Hovering a past month shows its revenue and deals won. This month adds "Still expected" when open deals are due to close in it. A month ahead shows expected revenue.
@@ -382,13 +401,13 @@ Details take the left third and the timeline the right two thirds. The header ha
 - **Contact:** status, organization, job title, email (a `mailto:` link) and phone, then their deals with "Add deal", and the timeline.
 - **Deal:** a stage selector across the top. Below it, stage, value, probability, expected revenue, close date (labelled "Closed" once won, otherwise "Expected close"), organization and main contact, and the timeline.
 - **Activity form:** type as three toggle buttons, description, when, and an optional follow-up date. When editing one with a follow-up, there's also a "Done" checkbox.
-- **Timeline entries:** a round icon in the type's color (stage changes are a Midnight outline), the description, the date and time, the linked record where needed, and a chip with the follow-up's state and date. Hovering a note, call or email shows edit and delete, and "Mark done" when there's an open follow-up.
+- **Timeline entries:** a round icon in the type's color (stage changes are an outline in the ink color), the description, the date and time, the linked record where needed, and a chip with the follow-up's state and date. Hovering a note, call or email shows edit and delete, and "Mark done" when there's an open follow-up.
 
 **Pipeline**
 
 - **Board figures:** value, expected revenue and count of open deals, in a panel above the board.
 - **Columns:** six, from New to Lost, at least 170px wide so all fit at 1440px. The header has a color dot, the stage name, the count, a "+" button and the figures in FR19. An empty column says "Drop a deal here".
-- **Cards:** white, rounded, with a soft shadow. Each shows the deal name, organization, value, close date and the "Late" tag when late.
+- **Cards:** panel color (white, or black in dark mode), rounded, with a soft shadow in light mode (S32). Each shows the deal name, organization, value, close date and the "Late" tag when late.
 - **Dragging:** the board and its totals update when the card is dropped, and then the move is saved. If the save fails, only that card goes back and a message says so. dnd-kit's keyboard support is on as well as the mouse.
 - **Scrolling:** a column that's taller than the screen scrolls on its own. A narrow window scrolls the board sideways.
 - With no deals, a short message and an add button replace the board.
@@ -399,36 +418,45 @@ Details take the left third and the timeline the right two thirds. The header ha
   - Instrument Sans for headings and body.
   - Instrument Serif italic for the occasional accent, such as empty-state lines.
   - JetBrains Mono for money, percentages, counts and dates in tables and figures.
-- **Color tokens** (`frontend/src/styles/tokens.css`):
+- **Themes:** light is the default. The colors that differ in dark mode are set twice in `frontend/src/styles/tokens.css`: on `:root` for light and on `[data-theme="dark"]` for dark. Components, charts and dialogs take every color from these tokens, with none written in by hand. The dark set also turns on `color-scheme: dark`, so scrollbars and native pickers follow.
+- **Color tokens** (`frontend/src/styles/tokens.css`). Where a row has one value, it's the same in both modes. Ratios are the lowest on the page or a panel.
 
-  | Token | Value | Use |
-  |---|---|---|
-  | page | `#F0F4F5` | page background, inputs, cards inside panels |
-  | panel | `#FFFFFF` | panels, board cards, dialogs |
-  | ink | `#073B4C` | text, icons, the rail, main buttons with white text |
-  | ink-muted | `#073B4C` at 65% | secondary text, table headings |
-  | sea-green | `#06D6A0` | brand mark, active icon, chart series, fills |
-  | sea-green-text | `#04805F` | Sea Green as small text (4.93:1) |
-  | marigold | `#FFC145` | second series, fills |
-  | marigold-text | `#9A6A00` | Marigold as small text (4.73:1) |
-  | coral | `#F78C6B` | third series, fills |
-  | coral-text | `#A8482A` | Coral as small text |
-  | cerulean | `#118AB2` | chart series, email icon |
-  | cerulean-strong | `#0B6E8F` | links, small text, focus rings, and fills behind white text (5.77:1) |
-  | raspberry | `#EF476F` | the brand's alert color, used as a light tint |
-  | raspberry-strong | `#C9244D` | delete buttons, error messages, alert text (5.46:1) |
-  | sea-mist | `#CDD8DB` | text on Midnight |
-  | lost | `#C3CED2` | the Lost stage's dot |
+  | Token | Light | Dark | Use |
+  |---|---|---|---|
+  | page | `#F0F4F5` | `#04232E` | page background, inputs, cards inside panels |
+  | panel | `#FFFFFF` | `#000000` | panels, board cards, dialogs |
+  | midnight | `#073B4C` | `#073B4C` | the rail and the revenue won card on the dashboard |
+  | ink | `#073B4C` | `#CDD8DB` | text and icons (11.24:1 in dark) |
+  | ink-muted | ink at 65% | ink at 65% | secondary text, table headings (5.51:1 in dark) |
+  | ink tints | ink at a few percent | ink at a few percent, a little stronger | hover rows, track backgrounds, chip backgrounds |
+  | action | `#073B4C` | `#06D6A0` | main buttons and the Won chip |
+  | on-action | `#FFFFFF` | `#073B4C` | text on main buttons (6.40:1 in dark) |
+  | on-won | `#CDD8DB` | `#073B4C` | text on the Won chip |
+  | sea-green | `#06D6A0` | same | brand mark, active icon, chart series, fills |
+  | sea-green-text | `#04805F` | `#06D6A0` | Sea Green as small text (4.93:1 in light, 8.66:1 in dark) |
+  | marigold | `#FFC145` | same | second series, fills |
+  | marigold-text | `#9A6A00` | `#FFC145` | Marigold as small text (4.73:1 in light, 10.09:1 in dark) |
+  | coral | `#F78C6B` | same | third series, fills |
+  | coral-text | `#A8482A` | `#F78C6B` | Coral as small text (6.94:1 in dark) |
+  | cerulean | `#118AB2` | same | chart series, email icon |
+  | cerulean-strong | `#0B6E8F` | `#4DB8DB` | links, small text and focus rings (5.77:1 in light, 7.16:1 in dark) |
+  | cerulean-fill | `#0B6E8F` | `#0B6E8F` | fills behind white text (5.77:1) |
+  | raspberry | `#EF476F` | same | the brand's alert color, used as a tint |
+  | raspberry-strong | `#C9244D` | `#FF6B8A` | error messages and alert text (5.46:1 in light, 6.01:1 in dark) |
+  | raspberry-fill | `#C9244D` | `#C9244D` | delete buttons, with white text (5.46:1) |
+  | sea-mist | `#CDD8DB` | same | text on Midnight |
+  | lost | `#C3CED2` | `#6B7D84` | the Lost stage's dot (4.89:1 in dark) |
+  | stage-won | `#073B4C` | `#CDD8DB` | the Won stage's dot and accents |
 
-- **Stage colors** (S18): New Sea Green, Qualified Marigold, Proposal Coral, Negotiation strong Cerulean, Won Midnight, Lost light grey.
+- **Stage colors** (S18, C15): New Sea Green, Qualified Marigold, Proposal Coral, Negotiation strong Cerulean, Won Midnight (Sea Mist in dark mode), Lost light grey (a darker grey in dark mode).
 - **Status colors:** Lead Marigold, Qualified Cerulean, Customer Sea Green.
-- **Activity colors:** Note Marigold, Call Sea Green, Email Cerulean, Stage change Midnight.
-- **Shapes:** panels and dialogs have a 16px radius, cards 12px, and buttons and inputs 8px. Panels have no outline and a very soft shadow. There are no borders on one edge of a panel, no line across the top of the page and no gradient fills.
+- **Activity colors:** Note Marigold, Call Sea Green, Email Cerulean, Stage change in the ink color.
+- **Shapes:** panels and dialogs have a 16px radius, cards 12px, and buttons and inputs 8px. Panels have no outline and, in light mode, a very soft shadow (S32). There are no borders on one edge of a panel, no line across the top of the page and no gradient fills.
 - **Spacing:** an 8px grid. Panels have 28px padding and 24px gaps between them.
 
 ### 6.8 Chips
 
-Chips are pills with a light tint of their color and darkened text, sized as in C9. They're used for stage, status, Late and follow-up states. The Won chip is solid Midnight with Sea Mist text, and the Lost chip is light grey with Midnight text.
+Chips are pills with a light tint of their color, sized as in C9. The text is a darkened shade of the color in light mode and a lightened one in dark mode (the `-text` tokens). They're used for stage, status, Late and follow-up states. The Won chip is solid, in the action color: Midnight with Sea Mist text in light mode and Sea Green with Midnight text in dark mode (D37). The Lost chip is light grey with Midnight text in light mode and a tint of the dark grey with Sea Mist text in dark mode.
 
 ### 6.9 Wording
 
@@ -460,17 +488,17 @@ Chips are pills with a light tint of their color and darkened text, sized as in 
 ### 6.11 Testing
 
 - **Backend (pytest):** migrations, validation, the business rules in 6.3, move ordering, timelines, deletes, the dashboard figures and the sample data. Each test gets its own temporary database and a fixed date.
-- **Frontend (Vitest):** formatting, stage rules and totals, and the shared components with logic, such as the table, the dialogs and the board's rollback.
-- **End to end (Playwright with the installed Google Chrome):** what a user does in each section, including dragging, refreshing and starting from an empty CRM. Every test fails if the browser console shows an error.
+- **Frontend (Vitest):** formatting, stage rules and totals, and the shared components with logic, such as the table, the dialogs and the board's rollback. Also the theme setting (reading, saving and applying it) and the contrast of every small-text token pair in both modes (NFR7).
+- **End to end (Playwright with the installed Google Chrome):** what a user does in each section, including dragging, refreshing and starting from an empty CRM. One test switches to dark mode with the toggle, checks that the page changes, reloads, and checks that dark mode is still on. Every test fails if the browser console shows an error.
 - **Isolation:** the end-to-end tests start their own servers, on ports 8100 and 5180, and 8101 and 5181 for the empty CRM. Their databases are set with `ACCOUNTABLE_DB`, so they never touch the user's data or a running `npm run dev`.
 
 ### 6.12 Done means
 
 - The app does what sections 5 and 6 say.
 - `npm test` passes.
-- Claude has used the app in Chrome, checking the screens by eye against this spec and the brand.
+- Claude has used the app in Chrome, in both modes, checking the screens by eye against this spec and the brand.
 - The product owner has then done the same and confirmed.
 
 ### 6.13 Where the look comes from
 
-The look follows mockup B, Midnight rail: `docs/mockups/mockup-b-midnight-rail.html`, with a screenshot beside it taken at 1440px wide. It only drew the dashboard, and the other screens follow its style. Where the mockup and this spec differ, this spec is right. Mockups A and C weren't chosen and are kept for reference only.
+The look follows mockup B, Midnight rail: `docs/mockups/mockup-b-midnight-rail.html`, with a screenshot beside it taken at 1440px wide. It only drew the dashboard, in light mode. The other screens follow its style, and dark mode follows the brand's dark surfaces (D38), since there's no mockup of it. Where the mockup and this spec differ, this spec is right. Mockups A and C weren't chosen and are kept for reference only.
