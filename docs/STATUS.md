@@ -66,3 +66,9 @@ A second review against `docs/REVIEW.md` found no Important issues. It found the
 ## Hooks (2026-12-24)
 
 A lefthook pre-commit hook formats the staged files, then runs lint, types and gitleaks (about 10 seconds, no tests). Two Claude Code hooks live in `.claude/hooks/`: one runs `npm run check:quick` when the agent finishes a turn and blocks once if it fails, the other blocks edits to `.env`. Details are in AGENTS.md.
+
+## Ideas for later
+
+- Show only recent deals in the Won and Lost columns, since they keep growing (spec C2).
+- Add a data export. Today the only copy is the `data/accountable.db` file.
+- Move from SQLite to Postgres. The migrations are already written to allow it.
