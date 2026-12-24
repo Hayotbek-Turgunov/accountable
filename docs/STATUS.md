@@ -2,10 +2,11 @@ The MVP is built, following `docs/changes/mvp/plan.md`. `npm test` passes (101 b
 
 ## Dark mode (branch `dark-mode`)
 
-Built, following `docs/changes/dark-mode/plan.md`, and waiting for the product owner's own check (D21). A toggle at the bottom of the rail switches between light and dark, and the browser remembers the choice. `npm run check` passes (101 backend, 321 frontend, 42 end-to-end).
+Built, following `docs/changes/dark-mode/plan.md`, and waiting for the product owner's own check (D21). A toggle at the bottom of the rail switches between light and dark, and the browser remembers the choice. `npm run check` passes (103 backend, 321 frontend, 42 end-to-end).
 
 - Light mode is unchanged: the colors and position of every element matched the version before, across 42 screens and states.
 - Screenshots of the dashboard and the pipeline in both modes are in `docs/changes/dark-mode/`.
+- Also fixed, from the MVP: a save was committed just after its response was sent, so the refetch that follows could miss it and leave the screen out of date. `backend/tests/test_commit.py` covers it.
 - To decide: light mode has a few small texts just under the 4.5:1 contrast rule, dating from the MVP (C17 in the spec).
 
 ## How to run it

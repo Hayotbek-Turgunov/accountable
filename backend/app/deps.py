@@ -17,6 +17,8 @@ def get_now() -> datetime:
     return datetime.now().replace(microsecond=0)
 
 
-Conn = Annotated[Connection, Depends(get_conn)]
+# "function" commits before the response is sent. FastAPI's default commits after it, so the frontend's
+# refetch, sent as soon as a save returns, could still read the old data.
+Conn = Annotated[Connection, Depends(get_conn, scope="function")]
 Today = Annotated[date, Depends(get_today)]
 Now = Annotated[datetime, Depends(get_now)]
