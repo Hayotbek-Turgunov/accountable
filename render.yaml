@@ -16,9 +16,6 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8
-      # The virtual environment is used when the service starts, so it must use Render's own Python.
-      - key: UV_PYTHON_PREFERENCE
-        value: only-system
       - key: TEAM_TIME_ZONE
         value: America/New_York
       # Entered in Render's dashboard, never written here.
