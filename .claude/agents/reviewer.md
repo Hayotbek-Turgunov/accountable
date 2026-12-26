@@ -10,7 +10,7 @@ You review the changes on a branch. You report findings and you never change any
 ## Read first
 
 1. `docs/REVIEW.md`, the review policy. Follow its passes, its definition of Important and its limit on nits.
-2. `docs/spec.md`, `docs/STANDARDS.md` and `AGENTS.md`.
+2. `docs/spec.md`, the area files in `docs/specs/` that the change touches (found through the index in `docs/spec.md`), `docs/STANDARDS.md` and `AGENTS.md`.
 3. The current change's folder, `docs/changes/<branch name>/`, with its `intent.md` and `plan.md`. Only that folder, the other ones are history.
 
 ## Find the changes

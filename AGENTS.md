@@ -19,6 +19,11 @@ Keep the spec up to date in the same change: every area file in `docs/specs/` th
 
 If what you build differs from the current change's `plan.md`, from `docs/spec.md` or from an area file, even for the better, update that document in the same change and say so in your reply. If it goes against `intent.md`, such as touching a part it says won't change, ask the user first.
 
+Two things keep getting missed, so check for them before you finish:
+
+- Behavior nobody asked for, including what a library gives by default (FastAPI's `/docs` routes, raw SQL such as a `PRAGMA`) and a backend fix inside a frontend change. Describe it in the spec and plan, or remove it.
+- Leftovers of what the change moved or renamed. Search the whole repo, `.claude/`, `docs/` and the tests included, for the old name, path or control, and fix each hit.
+
 ## Testing
 
 `npm test` runs every test suite — backend (pytest), frontend (Vitest) and end-to-end (Playwright) — in that order with `&&`, so it stops and fails at the first suite with a failure. Run it before considering any change done. It uses its own database (`ACCOUNTABLE_DB`), so it never touches `data/accountable.db`.

@@ -11,7 +11,7 @@ What's in it:
 - **Sign-in.** The deployed app checks Supabase tokens signed with ES256 or RS256 against the project's public keys. The local app has its own sign-in route and token.
 - **Time zone.** "Today" is the date in `TEAM_TIME_ZONE` (default `America/New_York`), in the backend and the browser.
 - **Search.** `GET /api/search` and the dropdown in the top bar.
-- **Tests.** The end-to-end tests sign in with the local account, with saved logins in the system's temp folder. The final `npm run check` result and test counts after these docs were written aren't recorded here.
+- **Tests.** The end-to-end tests sign in with the local account, with saved logins in the system's temp folder. `npm run check` passes (240 backend tests at 97% coverage, 454 frontend, 65 end-to-end).
 
 Spec corrections made with the build: `docs/specs/accounts.md` and `docs/specs/platform.md` now describe the two entry points, the local sign-in route, the settings check, the Postgres engine and migration details, how the deployed app checks a token (S43), and the sign-in and menu wording as built. `docs/spec.md` has S43 in its index.
 
@@ -20,14 +20,29 @@ Spec corrections made with the build: `docs/specs/accounts.md` and `docs/specs/p
 - **Phase 0 answers from the product owner**, not given yet: which signing key the Supabase project uses (Risk 3; `auth.py` assumes a key pair, ES256 or RS256, and refuses a shared secret), which Postgres address to use from Render (Risk 7; `.env.example` says the session pooler), one Supabase account with a name and one without (the name is read from `user_metadata`: `name`, then `full_name`, then `display_name`, which hasn't been checked against the real project), and that a Render account exists.
 - **The real-Supabase run**, at the end of Phase 1 and again in Phase 4: sign in, add a record, see the author, and ask Supabase's own data address for a table with the publishable key and no token (nothing should come back). Postgres has never been run by the tests.
 - **The Render deploy and its check**: enter `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Render, deploy `render.yaml`, and try the onrender.com address. If Render's Python build has no Node or won't install uv, switch to a Dockerfile (Risk 8).
-- **The walk in Chrome**, by eye, in light, dark and System, in both modes (local and built against Supabase), plus ui-check. ui-check expects `npm run dev` already running. Its file still tells it to switch the theme with the rail toggle, which moved into the user menu.
+- **The walk in Chrome**, by eye, in light, dark and System, in both modes (local and built against Supabase), plus ui-check. ui-check expects `npm run dev` already running.
 - **Part 9's System theme** check on a real device.
-- **Review** against `docs/REVIEW.md`, then `docs/IMPROVE.md` after the review fixes and before the merge.
+- **Review nits**, listed in "Review of multi-user" below. The Important finding is fixed.
 - **Known flake:** Toast's 4 second timer isn't cleared when it unmounts, which can raise an unhandled "window is not defined" in Vitest under heavy load. It was there before this change, and this change doesn't touch those files.
+
+## Review of multi-user (2026-12-26)
+
+A review against `docs/REVIEW.md` found one Important issue and five nits.
+
+**Important, fixed.** When the deployed app couldn't fetch Supabase's public keys, it answered 401, and the frontend takes every 401 as "the session ended", so a network blip signed a valid user out. It now answers 503 and the frontend keeps the session. S43 in `docs/specs/accounts.md` and the error list in `docs/specs/platform.md` say so, and a backend test and a frontend test cover it.
+
+**Nits, still open.**
+
+1. The deployed app serves `/docs`, `/redoc` and `/openapi.json` with no token (`backend/app/main.py`). They hold no data but list the whole API, and the spec doesn't mention them. Turn them off in the deployed app, or add them to C19.
+2. If sign-in works but `/api/me` answers 401, the sign-in screen says "Can't reach the sign-in service" (`AuthProvider.tsx`). That is likely what a project signing with a shared secret would show (Risk 3), and the message would mislead.
+3. Dropping a deal card back where it was still marks the deal as last changed by that person (`services/deals.py`). It matches 6.3 in `accounts.md`, so only change it if a no-op drop should leave the record alone.
+4. The "now" clock in `frontend/src/lib/clock.ts` shifts by an hour once a year, when the team's clock reads a time that doesn't exist in the browser's time zone. It only affects the default activity time and "x minutes ago".
+
+The fifth nit, a stale note about ui-check in this file, is removed.
 
 ## Dark mode (branch `dark-mode`)
 
-Built, following `docs/changes/dark-mode/plan.md`, and waiting for the product owner's own check (D21). A toggle at the bottom of the rail switches between light and dark, and the browser remembers the choice. `npm run check` passes (103 backend, 321 frontend, 42 end-to-end).
+Built, following `docs/changes/dark-mode/plan.md`, and waiting for the product owner's own check (D21). A toggle at the bottom of the rail switches between light and dark, and the browser remembers the choice (on `multi-user` the choice moved into the user menu). `npm run check` passes (103 backend, 321 frontend, 42 end-to-end).
 
 - Light mode is unchanged: the colors and position of every element matched the version before, across 42 screens and states.
 - Screenshots of the dashboard and the pipeline in both modes are in `docs/changes/dark-mode/`.
@@ -116,8 +131,6 @@ The GitHub Actions workflow in `.github/workflows/ci.yml` runs `npm run check:qu
 
 `docs/spec.md` is now a short summary of the product (problem, product, what's left out) with an index, and the detail moved to one file per area in `docs/specs/`: navigation, organizations, contacts, deals, pipeline, activities, dashboard, appearance and platform. The text moved unchanged, with every requirement, decision and section number kept, so code comments still point to the right place. `AGENTS.md` and `docs/REVIEW.md` now cover the area files. No code changed.
 
-- `frontend/src/styles/tokens.test.ts` reads the color table from `docs/spec.md`, which is now in `docs/specs/appearance.md`. Until its path changes, that test fails.
-- `.claude/agents/ui-check.md` and `.claude/agents/reviewer.md` still say to read `docs/spec.md` for the routes, the visual design and the color tokens, which are now in the area files.
 
 ## Ideas for later
 
