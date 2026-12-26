@@ -100,7 +100,7 @@ test.each(["sea-green", "marigold", "coral", "cerulean", "cerulean-fill", "stage
 );
 
 test("the table in the spec has the values and ratios the app uses", () => {
-  const spec = readFileSync(path.resolve(SRC, "../../docs/spec.md"), "utf8");
+  const spec = readFileSync(path.resolve(SRC, "../../docs/specs/appearance.md"), "utf8");
   const rows = [
     ...spec.matchAll(/^ {2}\| ([\w-]+) +\| `(#[0-9A-F]{6})` +\| (?:`(#[0-9A-F]{6})`|same) +\| (.+?) +\|$/gm),
   ];

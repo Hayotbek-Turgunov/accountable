@@ -14,7 +14,7 @@ The people the business deals with, including leads and customers. The summary o
 
 ## 6.2 Data model
 
-Fields every table has, indexes and migrations: `platform.md`.
+Fields every table has, indexes and migrations: `platform.md`. Who added and last changed a record (`created_by`, `updated_by`): `accounts.md`.
 
 **contacts**
 

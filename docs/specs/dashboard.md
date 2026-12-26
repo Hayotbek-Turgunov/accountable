@@ -26,7 +26,7 @@ How sales are going at a glance. The summary of the whole product and the index 
 - **FR31.** It lists follow-ups (overdue first, then upcoming) and the 10 latest activities, including stage changes.
 - **FR32.** All figures match the data and reflect changes as soon as the dashboard is shown again.
 
-"The last 12 months" means this month so far and the 11 calendar months before it.
+"The last 12 months" means this month so far and the 11 calendar months before it. "This month", "today" and the follow-up labels all use the date in the team time zone, so they change over at the team's midnight, not the server's (`platform.md`, 6.3). Recent activity entries show who they're by, as timelines do.
 
 ## 6.3 Business rules
 

@@ -31,7 +31,7 @@ The potential sales, with their stage, value and close date. The summary of the 
 
 ## 6.2 Data model
 
-Fields every table has, indexes and migrations: `platform.md`.
+Fields every table has, indexes and migrations: `platform.md`. Who added and last changed a record (`created_by`, `updated_by`): `accounts.md`.
 
 **deals**
 
@@ -51,7 +51,7 @@ Fields every table has, indexes and migrations: `platform.md`.
 - **Probabilities:** New 5%, Qualified 20%, Proposal 40%, Negotiation 70%, Won 100%, Lost 0%. FR13 says when they apply.
 - **Stage changes** follow the same rules from the board, the deal page and the edit form. From the deal page or the form, the deal goes to the top of its new column.
 - **Won:** FR14. Reopening a won deal changes nothing else (C11).
-- **Late:** the deal is open and `close_date` is before today.
+- **Late:** the deal is open and `close_date` is before today. "Today", here and in FR14, is the date in the team time zone (`platform.md`, 6.3).
 - **Open:** any stage other than Won or Lost.
 - **Expected revenue:** `value x probability / 100`, rounded to the nearest dollar with halves rounded up.
 - **Main contact:**

@@ -24,7 +24,7 @@ Notes, calls and emails on a contact or deal, stage change entries, timelines an
 
 ## 6.2 Data model
 
-Fields every table has, indexes and migrations: `platform.md`.
+Fields every table has, indexes and migrations: `platform.md`. Who added and last changed an activity (`created_by`, `updated_by`): `accounts.md`.
 
 **activities**
 
@@ -45,7 +45,7 @@ Fields every table has, indexes and migrations: `platform.md`.
   - Contact: their own activities, plus those on deals where they're the main contact (C10).
   - Organization: the activities on its current contacts and deals.
   - Entries that belong to another record are labelled with it.
-- **Follow-up states:** overdue (before today), upcoming (today to 14 days ahead), later (further ahead, not on the dashboard) and done.
+- **Follow-up states:** overdue (before today), upcoming (today to 14 days ahead), later (further ahead, not on the dashboard) and done. "Today" is the date in the team time zone (`platform.md`, 6.3).
 
 ## 6.4 API
 
@@ -58,4 +58,4 @@ Fields every table has, indexes and migrations: `platform.md`.
 **Record pages**
 
 - **Activity form:** type as three toggle buttons, description, when, and an optional follow-up date. When editing one with a follow-up, there's also a "Done" checkbox.
-- **Timeline entries:** a round icon in the type's color (stage changes are an outline in the ink color), the description, the date and time, the linked record where needed, and a chip with the follow-up's state and date. Hovering a note, call or email shows edit and delete, and "Mark done" when there's an open follow-up.
+- **Timeline entries:** a round icon in the type's color (stage changes are an outline in the ink color), the description, who it's by and the date and time (in the team time zone), the linked record where needed, and a chip with the follow-up's state and date. Hovering a note, call or email shows edit and delete, and "Mark done" when there's an open follow-up.

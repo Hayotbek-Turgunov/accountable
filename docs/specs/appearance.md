@@ -4,7 +4,7 @@ Light and dark mode, colors, fonts, chips and wording. The summary of the whole 
 
 ## 3 Worth knowing
 
-- **Light or dark is per browser.** The choice is saved in the browser, not the database. A different browser, or cleared site data, starts in light mode, and the device's own dark mode setting is ignored (D36).
+- **The theme is per browser, not per person.** The choice (Light, Dark or System) is saved in the browser, not the database or the account. A different browser, or cleared site data, starts in light mode (C22). Two people sharing one browser share the choice.
 
 ## 4 Decisions
 
@@ -13,11 +13,12 @@ Light and dark mode, colors, fonts, chips and wording. The summary of the whole 
 - **D27.** Pipeline stages use the brand palette, with no new colors.
 - **D28.** Chip sizes stay as they are.
 - **D35.** The look follows mockup B, Midnight rail (6.13).
-- **D36.** Dark mode is a toggle at the bottom of the rail. The choice is saved in the browser, so the backend and database don't change. Light mode is the default, and the device's own dark mode setting isn't followed.
+- **D36.** The choice is saved in the browser, so the backend and database don't change. The first version had a dark mode toggle at the bottom of the rail and ignored the device's own setting. D44 replaced both.
 - **D37.** In dark mode the main buttons and the Won chip are Sea Green with Midnight text. In light mode they stay Midnight.
 - **D38.** In dark mode the page is `#04232E` with black panels and cards, as in the brand. Light mode looks as it did before dark mode.
+- **D44.** The theme moves from the dark mode button into the user menu under the person's initials, as Light, Dark or System. System follows the device's setting.
 
-### 4.2 Raised as concerns during the MVP and dark mode
+### 4.2 Raised as concerns during the MVP, dark mode and multi-user
 
 - **C7. Small text uses darker shades of the brand colors.** White on Cerulean `#118AB2` is 3.96:1 and on Raspberry `#EF476F` is 3.62:1, below the 4.5:1 that small text needs.
 - **C9. Chips** are 22px high, with 12px text and 8px side padding.
@@ -25,14 +26,15 @@ Light and dark mode, colors, fonts, chips and wording. The summary of the whole 
 - **C15. Won and New share a color in dark mode.** Midnight, the Won color, can't be seen on black, so Won follows D37 and uses Sea Green on its chip, which is also New's color. The chips still differ (Won is solid, New is a tint), and the Won stage dot uses Sea Mist instead (6.7).
 - **C16. Small text in dark mode uses lighter shades of the brand colors**, as C7 does the other way round. Cerulean `#118AB2` is 4.13:1 on the dark page and Raspberry `#EF476F` is 4.51:1, so links and error text use lighter ones. Fills behind white text keep the light-mode shades (6.7).
 - **C17. Light mode has small text under 4.5:1.** Secondary text (ink at 65%) is 4.25:1 on a white panel, and the Sea Green and Marigold chips are 4.36:1 and 4.24:1. This dates from the MVP, and the dark mode change left light mode as it was. Dark mode meets the rule everywhere.
+- **C22. A new browser still starts in Light, not System.** The intent doesn't say which one is the default. Light keeps what people had before (FR37), and anyone who prefers System picks it once.
 
-### 4.3 Made by Claude during the MVP and dark mode
+### 4.3 Made by Claude during the MVP, dark mode and multi-user
 
 - **S18.** Stage colors follow the brand's order: Sea Green, Marigold, Coral, then Cerulean. Raspberry is kept for late, overdue and delete.
 - **S30.** The rail stays Midnight in both modes. Its Sea Mist text and Sea Green icon already suit a dark page.
-- **S31.** The toggle is labelled with the mode it switches to: "Dark" in light mode and "Light" in dark mode.
-- **S32.** Dark mode has no shadows on panels and cards, since they can't be seen on black. Dialogs and a card being dragged keep theirs.
-- **S33.** The theme is saved under the key `accountable-theme` and a script in `index.html` applies it before the app loads. `index.html` also links the stylesheets itself, so the first paint already has the right page color and a reload doesn't flash white.
+- **S31.** In the user menu, the three theme choices are named for what they are: "Light", "Dark" and "System", with a Sun, Moon and Monitor icon and a check on the current one. The menu's button is named for the person, not the theme.
+- **S32.** Dark mode has no shadows on panels and cards, since they can't be seen on black. Dialogs, the user menu, the search dropdown and a card being dragged keep theirs.
+- **S33.** The theme is saved under the key `accountable-theme` as `light`, `dark` or `system`. A script in `index.html` applies it before the app loads, working out System from the device's setting. `index.html` also links the stylesheets itself, so the first paint already has the right page color and a reload doesn't flash white. While System is chosen, the page follows the device's setting live, without a reload.
 - **S34.** Messages and the chart's tooltip stay Midnight with white text in both modes, like the rail. A message about an error stays Raspberry.
 - **S35.** In dark mode the page behind a dialog fades almost to the page color, so a black dialog stands out from the black panels under it.
 
@@ -40,8 +42,8 @@ Light and dark mode, colors, fonts, chips and wording. The summary of the whole 
 
 **Appearance**
 
-- **FR36.** A toggle at the bottom of the navigation rail, on every page, switches between light and dark mode. The change applies at once to everything on screen: pages, tables, charts, the board, dialogs, forms and messages.
-- **FR37.** The app opens in light mode. The choice is saved in the browser and applied before the first paint, so a reload shows no flash of the other mode (D36, S33).
+- **FR36.** The user menu in the top bar, on every page, has a Theme choice of Light, Dark or System (D44, `accounts.md`). The change applies at once to everything on screen: pages, tables, charts, the board, dialogs, forms and messages. System follows the device's light or dark setting, and keeps following it if it changes. The sign-in screen follows the saved choice too.
+- **FR37.** A browser that has never chosen opens in light mode (C22). The choice is saved in the browser and applied before the first paint, so a reload shows no flash of the other mode (D36, S33).
 
 ## 5.2 Non-functional
 
@@ -54,7 +56,7 @@ Light and dark mode, colors, fonts, chips and wording. The summary of the whole 
   - Instrument Sans for headings and body.
   - Instrument Serif italic for the occasional accent, such as empty-state lines.
   - JetBrains Mono for money, percentages, counts and dates in tables and figures.
-- **Themes:** light is the default. The colors that differ in dark mode are set twice in `frontend/src/styles/tokens.css`: on `:root` for light and on `[data-theme="dark"]` for dark. Components, charts and dialogs take every color from these tokens, with none written in by hand. The dark set also turns on `color-scheme: dark`, so scrollbars and native pickers follow.
+- **Themes:** light is the default (C22), and System picks light or dark from the device. The sets below are the only two, so System has no colors of its own. The colors that differ in dark mode are set twice in `frontend/src/styles/tokens.css`: on `:root` for light and on `[data-theme="dark"]` for dark. Components, charts and dialogs take every color from these tokens, with none written in by hand. The dark set also turns on `color-scheme: dark`, so scrollbars and native pickers follow.
 - **Color tokens** (`frontend/src/styles/tokens.css`). Where a row has one value, it's the same in both modes. Light ratios are on a white panel. Dark ratios are the lowest of the page and a panel.
 
   | Token            | Light                | Dark                                    | Use                                                                 |
@@ -88,6 +90,7 @@ Light and dark mode, colors, fonts, chips and wording. The summary of the whole 
 - **Status colors:** Lead Marigold, Qualified Cerulean, Customer Sea Green.
 - **Activity colors:** Note Marigold, Call Sea Green, Email Cerulean, Stage change in the ink color.
 - **Shapes:** panels and dialogs have a 16px radius, cards 12px, and buttons and inputs 8px. Panels have no outline and, in light mode, a very soft shadow (S32). There are no borders on one edge of a panel, no line across the top of the page and no gradient fills.
+- **Top bar:** the search box is a panel-colored input with an 8px radius. The user menu button is a 40px circle in the action color with the on-action color for the initials. The menu and the search dropdown are panels with a 16px radius and a soft shadow in both modes. None of them use new colors or outlines.
 - **Spacing:** an 8px grid. Panels have 28px padding and 24px gaps between them.
 
 ## 6.8 Chips

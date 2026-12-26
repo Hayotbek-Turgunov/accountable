@@ -19,7 +19,7 @@ The companies the business deals with. The summary of the whole product and the 
 
 ## 6.2 Data model
 
-Fields every table has, indexes and migrations: `platform.md`.
+Fields every table has, indexes and migrations: `platform.md`. Who added and last changed a record (`created_by`, `updated_by`): `accounts.md`.
 
 **organizations**
 
