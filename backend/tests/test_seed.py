@@ -89,6 +89,28 @@ def test_nothing_happens_in_the_future(seeded):
     assert latest.date() <= TODAY
 
 
+def test_sample_records_have_no_author(client, seeded):
+    for path in ("/api/organizations", "/api/contacts", "/api/deals"):
+        for record in client.get(path).json():
+            assert record["created_by"] is None and record["updated_by"] is None
+    for entry in client.get("/api/dashboard").json()["recent"]:
+        assert entry["created_by"] is None and entry["updated_by"] is None
+    with seeded.connect() as conn:
+        for table in ALL_TABLES:
+            assert conn.scalar(select(func.count()).select_from(table).where(table.c.created_by.is_not(None))) == 0
+
+
+def test_seeding_does_not_touch_the_users(engine):
+    from app.tables import users
+
+    with engine.begin() as conn:
+        conn.execute(users.insert().values(id="u", email="a@example.com"))
+        seed(conn, today=TODAY)
+        empty_all(conn)
+    with engine.connect() as conn:
+        assert conn.scalar(select(func.count()).select_from(users)) == 1
+
+
 def test_seeding_twice_resets_rather_than_doubles(seeded):
     before = counts(seeded)
     with seeded.begin() as conn:

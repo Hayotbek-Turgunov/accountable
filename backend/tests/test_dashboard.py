@@ -165,3 +165,19 @@ def test_empty_database(client):
     assert all(s["value"] == 0 for s in d["stages"])
     assert d["follow_ups"] == {"overdue": [], "upcoming": []}
     assert d["recent"] == []
+
+
+def test_every_figure_is_a_whole_number(client, data):
+    d = client.get("/api/dashboard").json()
+    figures = [
+        d["revenue_12m"]["value"],
+        d["open_pipeline"]["value"],
+        d["expected_revenue"],
+        d["won_this_month"]["value"],
+        d["expected_this_month"],
+        *(m["revenue"] for m in d["months"]),
+        *(f["expected"] for f in d["forecast"]),
+        *(s["value"] for s in d["stages"]),
+        *(s["expected"] for s in d["stages"]),
+    ]
+    assert figures and all(type(figure) is int for figure in figures)

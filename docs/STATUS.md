@@ -1,5 +1,30 @@
 The MVP is built, following `docs/changes/mvp/plan.md`. Claude has walked through the app end to end in Chrome. The dashboard has been measured against mockup B at 1440px and lines up with it. Screenshots are in `.playwright-mcp/compare/`. It's waiting for the product owner's own check (D21).
 
+## Multi-user (branch `multi-user`)
+
+Built, following `docs/changes/multi-user/plan.md`, but not finished: it hasn't been run against the real Supabase or deployed to Render yet (see "Still open" below). People sign in with an email and password, everyone works on the same records, and each record shows who added it and who last changed it. There's a search box and a user menu in a new top bar, and the theme choice moved into that menu. Locally the app still runs on a SQLite file with a fixed local account, and the deployed app uses Postgres on Supabase.
+
+What's in it:
+
+- **Two entry points.** `app.local:app` (`npm run dev`, the tests, ui-check) and `app.main:app` (Render, `npm run start`). The entry point decides, not a setting, so the local account can't be switched on by a mistake in `.env` or on Render. `app.main` stops at start and names any missing setting.
+- **Database.** Migration 0002 adds the `users` table and `created_by` and `updated_by` on the four record tables, widens `deals.value` on Postgres, and turns on row level security for all six tables on Postgres. SQLite migrations run with foreign keys off, because the table copy would otherwise delete activities.
+- **Sign-in.** The deployed app checks Supabase tokens signed with ES256 or RS256 against the project's public keys. The local app has its own sign-in route and token.
+- **Time zone.** "Today" is the date in `TEAM_TIME_ZONE` (default `America/New_York`), in the backend and the browser.
+- **Search.** `GET /api/search` and the dropdown in the top bar.
+- **Tests.** The end-to-end tests sign in with the local account, with saved logins in the system's temp folder. The final `npm run check` result and test counts after these docs were written aren't recorded here.
+
+Spec corrections made with the build: `docs/specs/accounts.md` and `docs/specs/platform.md` now describe the two entry points, the local sign-in route, the settings check, the Postgres engine and migration details, how the deployed app checks a token (S43), and the sign-in and menu wording as built. `docs/spec.md` has S43 in its index.
+
+### Still open
+
+- **Phase 0 answers from the product owner**, not given yet: which signing key the Supabase project uses (Risk 3; `auth.py` assumes a key pair, ES256 or RS256, and refuses a shared secret), which Postgres address to use from Render (Risk 7; `.env.example` says the session pooler), one Supabase account with a name and one without (the name is read from `user_metadata`: `name`, then `full_name`, then `display_name`, which hasn't been checked against the real project), and that a Render account exists.
+- **The real-Supabase run**, at the end of Phase 1 and again in Phase 4: sign in, add a record, see the author, and ask Supabase's own data address for a table with the publishable key and no token (nothing should come back). Postgres has never been run by the tests.
+- **The Render deploy and its check**: enter `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Render, deploy `render.yaml`, and try the onrender.com address. If Render's Python build has no Node or won't install uv, switch to a Dockerfile (Risk 8).
+- **The walk in Chrome**, by eye, in light, dark and System, in both modes (local and built against Supabase), plus ui-check. ui-check expects `npm run dev` already running. Its file still tells it to switch the theme with the rail toggle, which moved into the user menu.
+- **Part 9's System theme** check on a real device.
+- **Review** against `docs/REVIEW.md`, then `docs/IMPROVE.md` after the review fixes and before the merge.
+- **Known flake:** Toast's 4 second timer isn't cleared when it unmounts, which can raise an unhandled "window is not defined" in Vitest under heavy load. It was there before this change, and this change doesn't touch those files.
+
 ## Dark mode (branch `dark-mode`)
 
 Built, following `docs/changes/dark-mode/plan.md`, and waiting for the product owner's own check (D21). A toggle at the bottom of the rail switches between light and dark, and the browser remembers the choice. `npm run check` passes (103 backend, 321 frontend, 42 end-to-end).
@@ -19,15 +44,16 @@ Built, following `docs/changes/dark-mode/plan.md`, and waiting for the product o
 
 1. Install [Node.js](https://nodejs.org) (20 or later) and [uv](https://docs.astral.sh/uv/).
 2. From the repo root, run `npm run dev`. The first run needs an internet connection, to install the npm and Python packages; every run after that works offline.
-3. Open `http://localhost:5173` in Google Chrome. The dashboard appears with sample data already loaded.
+3. Open `http://localhost:5173` in Google Chrome. It shows the sign-in screen. Sign in with the local account: email `local@accountable.test`, password `local-password`. The dashboard appears with sample data already loaded. This account exists only in the local app, which never talks to Supabase.
 
 Other commands:
 
-- `npm run seed` resets the database to fresh sample data.
-- `npm run empty` empties the database, leaving an empty CRM.
-- `npm test` runs the backend, frontend and end-to-end tests. It uses its own database, so it never touches your data.
+- `npm run seed` resets the local database to fresh sample data.
+- `npm run empty` empties the local database, leaving an empty CRM.
+- `npm test` runs the backend, frontend and end-to-end tests. It uses its own databases and the local account, so it never touches your data or Supabase.
+- `npm run start` builds the frontend and runs the deployed app on this computer (`app.main:app`, at `http://localhost:8000`), the way Render runs it, signing in against Supabase. It needs a `.env` with `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (copy `.env.example`, which lists the names only). It's the only command that reaches the shared database, and it stops at start with a message naming any setting that's missing. `.env` is git-ignored.
 
-Your data lives in `data/accountable.db` (git-ignored). To keep a copy, copy that file; there's no export.
+Your local data lives in `data/accountable.db` (git-ignored). To keep a copy, copy that file; there's no export. It isn't moved to Supabase, which starts with the sample data.
 
 ## Review of the build (2026-12-23)
 
@@ -97,4 +123,4 @@ The GitHub Actions workflow in `.github/workflows/ci.yml` runs `npm run check:qu
 
 - Show only recent deals in the Won and Lost columns, since they keep growing (spec C2).
 - Add a data export. Today the only copy is the `data/accountable.db` file.
-- Move from SQLite to Postgres. The migrations are already written to allow it.
+- Let someone be cut off at once. A removed person keeps access until their token expires, about an hour (C21).

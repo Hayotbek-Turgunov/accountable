@@ -21,10 +21,9 @@ test("the dashboard link is active only on the dashboard itself", () => {
   expect(screen.getByRole("link", { name: "Dashboard" })).toHaveClass("active");
 });
 
-test("the theme toggle is last in the rail, and is a button that's never the current page", () => {
+test("holds the five links and nothing else", () => {
   renderWithProviders(<Rail />);
   const nav = screen.getByRole("navigation", { name: "Main" });
-  const toggle = screen.getByRole("button", { name: /Switch to dark mode/ });
-  expect(nav.lastElementChild).toBe(toggle);
-  expect(toggle).not.toHaveClass("active");
+  expect(screen.queryAllByRole("button")).toHaveLength(0);
+  expect(nav.querySelectorAll("a")).toHaveLength(5);
 });

@@ -58,3 +58,17 @@ def test_missing_record_is_404(client):
     assert client.get("/api/organizations/999").status_code == 404
     assert client.patch("/api/organizations/999", json={"name": "X"}).status_code == 404
     assert client.delete("/api/organizations/999").status_code == 404
+
+
+def test_totals_are_whole_numbers(client, make):
+    from decimal import Decimal
+
+    from app.services.records import whole
+
+    org = make.org()
+    make.deal(org["id"], value=10000)
+    value = client.get(f"/api/organizations/{org['id']}").json()["open_value"]
+    assert value == 10000 and type(value) is int
+    # Postgres SUM gives a decimal, which JSON would turn into text or a float.
+    assert whole(Decimal("10000")) == 10000 and type(whole(Decimal("10000"))) is int
+    assert whole(None) == 0

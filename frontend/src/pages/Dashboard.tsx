@@ -5,6 +5,7 @@ import { ActivityForm } from "../components/ActivityForm";
 import { EmptyState } from "../components/EmptyState";
 import { PageHeader } from "../components/PageHeader";
 import { DealForm } from "../forms/DealForm";
+import { today as teamToday } from "../lib/clock";
 import { longDate, parseDate } from "../lib/format";
 import { FollowUps } from "./dashboard/FollowUps";
 import { PipelinePanel } from "./dashboard/PipelinePanel";
@@ -14,7 +15,7 @@ import { RevenuePanel } from "./dashboard/RevenuePanel";
 export default function Dashboard() {
   const { data, error } = useDashboard();
   const [open, setOpen] = useState<"log" | "deal" | null>(null);
-  const today = data ? parseDate(data.today) : new Date();
+  const today = data ? parseDate(data.today) : teamToday();
   const emptyCrm = data && data.counts.organizations + data.counts.contacts + data.counts.deals === 0;
 
   return (

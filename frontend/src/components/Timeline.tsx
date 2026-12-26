@@ -82,6 +82,7 @@ export function Timeline({ items, current, emptyText = "Nothing logged yet." }: 
               <div className="timeline-body">
                 <div className="desc">{a.description}</div>
                 <div className="meta">
+                  {a.created_by && <span>{a.created_by.name}</span>}
                   <span className="mono" style={{ fontSize: 12 }}>
                     {formatDateTime(a.occurred_at)}
                   </span>

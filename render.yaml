@@ -1,0 +1,30 @@
+# One free web service: FastAPI serves the built React app and the API (D43).
+# If Render's Python build has no Node, switch to `runtime: docker` with a short Dockerfile.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    buildCommand: >-
+      curl -LsSf https://astral.sh/uv/install.sh | sh
+      && export PATH="$HOME/.local/bin:$PATH"
+      && uv sync --frozen --no-dev
+      && npm ci --include=dev
+      && npm run build --workspace frontend
+    startCommand: .venv/bin/uvicorn --app-dir backend app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      # The virtual environment is used when the service starts, so it must use Render's own Python.
+      - key: UV_PYTHON_PREFERENCE
+        value: only-system
+      - key: TEAM_TIME_ZONE
+        value: America/New_York
+      # Entered in Render's dashboard, never written here.
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

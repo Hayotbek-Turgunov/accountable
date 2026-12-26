@@ -1,4 +1,5 @@
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     Column,
     Date,
@@ -24,6 +25,25 @@ def _timestamps() -> list[Column]:
     ]
 
 
+def _authors(table_name: str) -> list:
+    """Who added and last changed a record. Null for sample data and for records from before sign-in existed."""
+    return [
+        Column("created_by", Text, ForeignKey("users.id")),
+        Column("updated_by", Text, ForeignKey("users.id")),
+        Index(f"ix_{table_name}_created_by", "created_by"),
+        Index(f"ix_{table_name}_updated_by", "updated_by"),
+    ]
+
+
+users = Table(
+    "users",
+    metadata,
+    Column("id", Text, primary_key=True),
+    Column("email", Text, nullable=False),
+    Column("name", Text),
+    *_timestamps(),
+)
+
 organizations = Table(
     "organizations",
     metadata,
@@ -33,6 +53,7 @@ organizations = Table(
     Column("industry", String(120)),
     Column("notes", Text),
     *_timestamps(),
+    *_authors("organizations"),
 )
 
 contacts = Table(
@@ -47,6 +68,7 @@ contacts = Table(
     Column("organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL")),
     Column("status", String(20), nullable=False, server_default="lead"),
     *_timestamps(),
+    *_authors("contacts"),
     Index("ix_contacts_organization_id", "organization_id"),
 )
 
@@ -58,11 +80,12 @@ deals = Table(
     Column("organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL")),
     Column("contact_id", Integer, ForeignKey("contacts.id", ondelete="SET NULL")),
     Column("stage", String(20), nullable=False, server_default="new"),
-    Column("value", Integer, nullable=False, server_default="0"),
+    Column("value", BigInteger, nullable=False, server_default="0"),
     Column("probability", Integer, nullable=False, server_default="5"),
     Column("close_date", Date),
     Column("position", Integer, nullable=False, server_default="0"),
     *_timestamps(),
+    *_authors("deals"),
     Index("ix_deals_organization_id", "organization_id"),
     Index("ix_deals_contact_id", "contact_id"),
     Index("ix_deals_stage", "stage"),
@@ -80,6 +103,7 @@ activities = Table(
     Column("follow_up_date", Date),
     Column("done", Boolean, nullable=False, server_default=false()),
     *_timestamps(),
+    *_authors("activities"),
     Index("ix_activities_contact_id", "contact_id"),
     Index("ix_activities_deal_id", "deal_id"),
     Index("ix_activities_follow_up_date", "follow_up_date"),

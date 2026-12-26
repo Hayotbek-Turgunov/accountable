@@ -152,3 +152,26 @@ test("shows the server's message when loading fails", async () => {
   expect(await screen.findByRole("heading", { name: "Something went wrong" })).toBeInTheDocument();
   expect(screen.getByText("The server fell over")).toBeInTheDocument();
 });
+
+test("shows who added and last changed the contact, under the details", async () => {
+  mockApi({
+    "GET /contacts/1": {
+      ...full,
+      created_at: "2026-12-23T10:00:00",
+      updated_at: "2026-12-24T09:00:00",
+      created_by: { id: "u-1", name: "Ada Lovelace" },
+      updated_by: { id: "u-2", name: "Grace Hopper" },
+    },
+  });
+  renderPage();
+  const details = await screen.findByRole("region", { name: "Details" });
+  expect(within(details).getByText("Added by Ada Lovelace, 23 Dec 2026")).toBeInTheDocument();
+  expect(within(details).getByText("Last changed by Grace Hopper, 24 Dec 2026")).toBeInTheDocument();
+});
+
+test("a contact with no author says so", async () => {
+  mockApi({ "GET /contacts/1": full });
+  renderPage();
+  const details = await screen.findByRole("region", { name: "Details" });
+  expect(within(details).getByText("Author not recorded")).toBeInTheDocument();
+});

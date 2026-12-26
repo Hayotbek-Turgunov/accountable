@@ -36,7 +36,7 @@ How the app runs and is built, plus the rules that apply to every kind of record
 
 ### 4.3 Made by Claude during the multi-user change
 
-- **S38. Supabase gets the sample data once.** It's loaded when the migrations create the database's tables for the first time, the same rule as the local file (FR33). After that it's never reloaded, even if the team deletes every record. `npm run seed` and `npm run empty` only work on the local file.
+- **S38. Supabase gets the sample data once.** It's loaded when the migrations create the database's tables for the first time, the same rule as the local file (FR33). The app decides the database is new when it has none of our tables and no `alembic_version`, not when it has no tables at all, since a Supabase project can hold other tables. After that it's never reloaded, even if the team deletes every record. `npm run seed` and `npm run empty` only work on the local file.
 - **S42. `npm run start` rehearses the deployed app.** It builds the frontend and runs the backend the way Render does, serving the built frontend and reading `.env`, so the Supabase sign-in can be tried on this computer (6.10).
 
 ## 5.1 Functional
@@ -76,11 +76,12 @@ Chrome  ->  Render web service (FastAPI: the built React app and /api)  ->  SQLA
 Chrome  ->  Supabase Auth (sign-in, with the publishable key)
 ```
 
-- **Frontend** (`frontend/`): React and TypeScript, with React Router for pages, TanStack Query for fetching, TanStack Table for tables, Recharts for charts, dnd-kit for the board, Lucide for icons and Fontsource for fonts.
+- **Frontend** (`frontend/`): React and TypeScript, with React Router for pages, TanStack Query for fetching, TanStack Table for tables, Recharts for charts, dnd-kit for the board, Lucide for icons and Fontsource for fonts. The Supabase sign-in library (`@supabase/supabase-js`) is loaded only when `GET /api/config` says the app is in Supabase mode, so the local app and most unit tests never load it. In local mode the token is kept in the browser's local storage under `accountable-local-token`.
 - **Backend** (`backend/`): FastAPI with Pydantic models for request bodies, SQLAlchemy Core tables and Alembic migrations. The business rules (6.3) live here. The frontend repeats only the stage probabilities, expected revenue and late rule, so that forms and the board can update before the server answers.
-- **Database:** locally, `data/accountable.db`, which git ignores. The `ACCOUNTABLE_DB` environment variable points elsewhere. Deployed, Postgres on Supabase, at `DATABASE_URL`. Locally started apps read only `ACCOUNTABLE_DB` and the deployed one reads only `DATABASE_URL`, so a `DATABASE_URL` in `.env` can't send development or the tests to Supabase (NFR12).
+- **Two entry points:** `app.local:app` is the local app, used by `npm run dev`, the tests and ui-check, and `app.main:app` is the deployed one, used by Render and `npm run start`. Both are made by `create_app(local, frontend_dir=None)` in `backend/app/main.py`. Which one runs is decided by the command that starts it, never by a setting, so nothing in `.env` or on Render can turn the local sign-in on (C18). `create_app` mounts every route except the public ones (`GET /api/health`, `GET /api/config`, and the local app's `POST /api/local/sign-in`) behind the token check, so a new router can't be added without it.
+- **Database:** locally, `data/accountable.db`, which git ignores. The `ACCOUNTABLE_DB` environment variable points elsewhere. Deployed, Postgres on Supabase, at `DATABASE_URL`, through the psycopg driver (a `postgresql://` address is accepted and rewritten). The local app reads only `ACCOUNTABLE_DB` and the deployed one reads only `DATABASE_URL`, so a `DATABASE_URL` in `.env` can't send development or the tests to Supabase (NFR12). On Postgres, each connection is checked before use, since Supabase drops idle ones, and statements aren't prepared, so the same address also works behind Supabase's transaction pooler.
 - **Serving the frontend:** deployed, FastAPI serves the built frontend, and any address that isn't under `/api` and isn't a file gets `index.html`, so a refresh on `/deals/3` works. An unknown `/api` address is a 404 in JSON, not a page.
-- **Settings:** in `.env`, which git ignores, and in Render's settings when deployed. `.env.example` lists the names with no values.
+- **Settings:** in `.env`, which git ignores, and in Render's settings when deployed. `.env.example` lists the names with no values. At start, the deployed app checks that `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are set, and refuses to start with a message naming every one that isn't. A blank value counts as not set. Both apps check that `TEAM_TIME_ZONE` is a real time zone. The local app needs no Supabase settings.
 
   | Setting                    | What it is                                                                                          |
   | -------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -90,11 +91,11 @@ Chrome  ->  Supabase Auth (sign-in, with the publishable key)
   | `TEAM_TIME_ZONE`           | the team's time zone as an IANA name, such as `America/New_York`; the default is that one (D42, C23) |
   | `ACCOUNTABLE_DB`           | the local SQLite file, for development and the tests                                                |
 
-- **`render.yaml`:** describes one web service on the free plan. The build installs the Python packages and builds the frontend, the start command runs the backend, and `/api/health` is the health check. `TEAM_TIME_ZONE` is written in the file. `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are marked as entered in Render and have no value in it (D43).
+- **`render.yaml`:** describes one web service on the free plan. The build installs uv with its official installer, then installs the Python packages (`uv sync --frozen --no-dev`) and builds the frontend (`npm ci`, `npm run build`). The start command runs `.venv/bin/uvicorn --app-dir backend app.main:app` on Render's port, and `/api/health` is the health check. It asks uv to use Render's own Python, since the virtual environment is used when the service starts. `TEAM_TIME_ZONE` is written in the file. `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are marked as entered in Render and have no value in it (D43).
 - **Startup:**
   1. `predev` runs `npm install` if `node_modules` is missing, runs `uv sync`, and checks that both ports are free.
   2. `npm run dev` starts both servers with concurrently.
-  3. The backend applies any missing migrations, and fills a new database with sample data (S38). Deployed, this is how the schema reaches Supabase: nothing else runs migrations.
+  3. The backend checks its settings (and stops, naming what's wrong), then applies any missing migrations, and fills a new database with sample data (S38). Deployed, this is how the schema reaches Supabase: nothing else runs migrations.
 - **After a change**, the frontend refetches everything it's showing, so counts, timelines and totals agree. It cancels fetches already in flight first, so an old response can't bring back old data.
 
 ## 6.2 Data model
@@ -108,7 +109,9 @@ There are indexes on every foreign key, on `deals.stage` and on `activities.foll
 - The schema only changes through Alembic migrations in `backend/migrations/`, each with `upgrade` and `downgrade`. It's never changed by hand or with `metadata.create_all()`.
 - Migrations change the schema only. Sample data comes from the seed code.
 - They run on both SQLite and Postgres, and a migration that behaves differently on the two says so in a comment. Batch mode (`render_as_batch=True`) is on, since SQLite can't change most columns in place.
-- On Postgres, a migration also turns on row level security for every table it creates (C20).
+- On Postgres, a migration also turns on row level security for every table it creates (C20). Migration 0002 does it for all six tables, `alembic_version` included, since Supabase would otherwise expose that one too.
+- On SQLite, migrations run on their own connection with foreign keys off. Batch mode copies a table, and with foreign keys on, dropping the old copy would delete the rows that point at it (migration 0002 deleted every activity this way, which a test now covers). The app's own connections keep foreign keys on.
+- `deals.value` is widened to a big integer on Postgres only, where integers stop at about 2.1 billion. SQLite's already hold 64 bits.
 - There's no raw SQL, with two exceptions. The two `PRAGMA` statements in `db.py` turn on foreign keys and WAL for each SQLite connection: SQLAlchemy Core has no construct for them, and they're connection settings, not schema. And the statement that turns on row level security, which Alembic has no operation for, runs only on Postgres.
 
 ## 6.3 Business rules
@@ -159,10 +162,10 @@ FastAPI under `/api`, JSON in and out. Every route needs a valid token, sent as 
 
 | Command         | What it does                                                                                                      |
 | --------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`   | installs what's missing (C8), then starts the backend on 8000 and the frontend on 5173, on the local SQLite file  |
+| `npm run dev`   | installs what's missing (C8), then starts the local app (`app.local:app`) on 8000 and the frontend on 5173, on the local SQLite file |
 | `npm run seed`  | applies missing migrations, then replaces all data in the local file with fresh sample data                       |
 | `npm run empty` | applies missing migrations, then deletes every record in the local file                                           |
-| `npm run start` | builds the frontend and runs the app the way Render does, on 8000, with the settings in `.env` (S42)              |
+| `npm run start` | builds the frontend and runs the deployed app (`app.main:app`) the way Render does, on 8000, with the settings in `.env` (S42) |
 | `npm test`      | runs the pytest, Vitest and Playwright suites in that order, and stops at the first that fails                    |
 
 `npm run seed` and `npm run empty` don't ask before they delete, and only ever act on the local file (D40). `npm run start` is the only command on this computer that reaches Supabase.
@@ -171,10 +174,10 @@ FastAPI under `/api`, JSON in and out. Every route needs a valid token, sent as 
 
 - **Backend (pytest):** migrations, validation, the business rules in 6.3, move ordering, timelines, deletes, the dashboard figures and the sample data. Also sign-in: every route but the two in C19 refuses a missing, bad or expired token, the user comes from the token and not the body, and authors are set and kept as `accounts.md` says. Also search (case, part of a name, the same fields as the tables, the cap per group) and the team time zone (a late evening in New York is still that day with the clock in UTC). Each test gets its own temporary SQLite database and a fixed date and time zone.
 - **Frontend (Vitest):** formatting, stage rules and totals, and the shared components with logic, such as the table, the dialogs and the board's rollback. Also the theme setting (reading, saving and applying all three choices, and System following the device) and the contrast of the small-text token pairs in both modes (NFR7, C17). It also checks that no color is written outside `tokens.css`, and that the table in 6.7 matches it. The sign-in screen's messages, the user menu, the initials (S39) and the search dropdown's keyboard handling are tested too.
-- **End to end (Playwright with the installed Google Chrome):** what a user does in each section, including dragging, refreshing and starting from an empty CRM. Every test signs in with the local account (C18) and never touches Supabase. One test shows that, signed out, an address shows the sign-in screen and an API request is refused, and that signing out clears the page. One picks Dark in the user menu, checks that the page changes, reloads, and checks that dark mode is still on. Another picks System with the browser set to dark, then to light. Another holds the app back during a reload, to check that the first paint is already dark. Another searches for an organization, a contact and a deal and opens each from the dropdown. Every test fails if the browser console shows an error.
+- **End to end (Playwright with the installed Google Chrome):** what a user does in each section, including dragging, refreshing and starting from an empty CRM. Every test signs in with the local account (C18) and never touches Supabase. One test shows that, signed out, an address shows the sign-in screen and an API request is refused, and that signing out clears the page. One picks Dark in the user menu, checks that the page changes, reloads, and checks that dark mode is still on. Another picks System with the browser set to dark, then to light. Another holds the app back during a reload, to check that the first paint is already dark. Another searches for an organization, a contact and a deal and opens each from the dropdown. Every test fails if the browser console shows an error, except a test that expects a 401 and says so. The saved logins are kept in the system's temp folder, not in the project, because gitleaks also scans git-ignored files. The test servers run with `TEAM_TIME_ZONE=America/New_York`, whatever the shell has.
 - **Isolation:** the end-to-end tests start their own servers, on ports 8100 and 5180, and 8101 and 5181 for the empty CRM. Their databases are set with `ACCOUNTABLE_DB`, so they never touch the user's data, a running `npm run dev` or Supabase (NFR12).
 - **Speed:** each unit test finishes in under a second (NFR13). The tests don't wait on real time or the network, and share the database setup they can.
-- **ui-check:** signs in with the local account (C18), so it needs no one's password.
+- **ui-check:** expects the app to be running already from `npm run dev` (the agent can't start it), and signs in with the local account (C18), so it needs no one's password.
 
 ## 6.12 Done means
 

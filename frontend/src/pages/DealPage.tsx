@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useDeal, useMoveDeal, useRefreshAll } from "../api/hooks";
 import type { Stage } from "../api/types";
 import { ActivityForm } from "../components/ActivityForm";
+import { Authorship } from "../components/Authorship";
 import { LateChip, StageChip } from "../components/Chip";
 import { DeleteRecord } from "../components/ConfirmDelete";
 import { PageHeader } from "../components/PageHeader";
@@ -114,6 +115,7 @@ export default function DealPage() {
                 )}
               </Detail>
             </dl>
+            <Authorship record={deal} />
           </section>
         </div>
         <section className="panel" aria-label="Activity">

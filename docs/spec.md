@@ -108,7 +108,7 @@ Section numbers: 3 (limits and trade-offs), 4 (decisions), 5.1 (functional requi
 | S14                                      | dashboard     |
 | S20, S29, S37                            | navigation    |
 | S18, S30 to S35                          | appearance    |
-| S36, S39 to S41                          | accounts      |
+| S36, S39 to S41, S43                     | accounts      |
 | S38, S42                                 | platform      |
 
 ## About the decisions

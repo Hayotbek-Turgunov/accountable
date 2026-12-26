@@ -8,49 +8,58 @@ const MIDNIGHT = "rgb(7, 59, 76)";
 const SEA_GREEN = "rgb(6, 214, 160)";
 const SEA_MIST = "rgb(205, 216, 219)";
 
-const toggle = (page: Page) =>
-  page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: /^Switch to (dark|light) mode/ });
+// The local account's name, as the user menu's button is named for the person.
+const menuButton = (page: Page) => page.getByRole("button", { name: "Local User", exact: true });
 
 const background = (locator: Locator, color: string) => expect(locator).toHaveCSS("background-color", color);
 
+/** Opens the user menu and picks a theme. The menu closes after the pick. */
+async function choose(page: Page, label: "Light" | "Dark" | "System") {
+  await menuButton(page).click();
+  await page.getByRole("menuitemradio", { name: label }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+}
+
 async function expectDark(page: Page) {
   await background(page.locator("body"), DARK_PAGE);
-  await expect(toggle(page)).toHaveText("Light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 }
 
 async function expectLight(page: Page) {
   await background(page.locator("body"), LIGHT_PAGE);
-  await expect(toggle(page)).toHaveText("Dark");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
 }
 
 async function openInDark(page: Page, url: string) {
   await page.goto(url);
-  await toggle(page).click();
+  await choose(page, "Dark");
   await expectDark(page);
 }
 
-test("the toggle is on every page", async ({ page, request }) => {
-  const [organization] = await api<{ id: number }[]>(request, "/organizations");
-  const [contact] = await api<{ id: number }[]>(request, "/contacts");
-  const [deal] = await api<{ id: number }[]>(request, "/deals");
-  const routes = ["/", "/organizations", "/contacts", "/deals", "/pipeline"];
-  const records = [`/organizations/${organization.id}`, `/contacts/${contact.id}`, `/deals/${deal.id}`];
-  for (const route of [...routes, ...records, "/nowhere"]) {
-    await page.goto(route);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(toggle(page)).toBeInViewport({ ratio: 1 });
-  }
-});
+/** Holds the app back, so what's on screen is only what the page paints first. */
+async function holdAppBack(page: Page) {
+  await page.route("**/src/main.tsx*", (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
+  await page.reload();
+  await expect(page.locator("#root")).toBeEmpty();
+}
 
-test("the app starts light, and one click makes it dark", async ({ page }) => {
-  await page.goto("/");
+test("the app starts light, and picking Dark makes the page, a panel and the main button dark", async ({ page }) => {
+  await page.goto("/deals");
   await expectLight(page);
   await background(page.locator(".panel").first(), "rgb(255, 255, 255)");
+  const newDeal = page.getByRole("button", { name: "New deal" });
+  await background(newDeal, MIDNIGHT);
 
-  await toggle(page).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await choose(page, "Dark");
   await expectDark(page);
   await background(page.locator(".panel").first(), BLACK);
+  await background(newDeal, SEA_GREEN);
+  await expect(newDeal).toHaveCSS("color", MIDNIGHT);
+
+  await choose(page, "Light");
+  await expectLight(page);
+  await background(page.locator(".panel").first(), "rgb(255, 255, 255)");
+  await background(newDeal, MIDNIGHT);
 });
 
 test("the choice is remembered after a reload, both ways", async ({ page }) => {
@@ -58,7 +67,7 @@ test("the choice is remembered after a reload, both ways", async ({ page }) => {
   await page.reload();
   await expectDark(page);
 
-  await toggle(page).click();
+  await choose(page, "Light");
   await expectLight(page);
   await page.reload();
   await expectLight(page);
@@ -66,11 +75,59 @@ test("the choice is remembered after a reload, both ways", async ({ page }) => {
 
 test("a reload in dark mode is dark before the app has loaded", async ({ page }) => {
   await openInDark(page, "/");
-  // Hold the app back, so what's on screen is only what the page paints first.
-  await page.route("**/src/main.tsx*", (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
-  await page.reload();
-  await expect(page.locator("#root")).toBeEmpty();
+  await holdAppBack(page);
   await background(page.locator("body"), DARK_PAGE);
+});
+
+test("System follows the browser's setting, and switches with no reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expectLight(page);
+
+  await choose(page, "System");
+  await expectDark(page);
+  await menuButton(page).click();
+  await expect(page.getByRole("menuitemradio", { name: "System" })).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
+
+  // A marker on the window shows the page isn't reloaded by the switch.
+  await page.evaluate(() => Object.assign(window, { stillHere: true }));
+  await page.emulateMedia({ colorScheme: "light" });
+  await expectLight(page);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expectDark(page);
+  expect(await page.evaluate(() => "stillHere" in window)).toBe(true);
+});
+
+test("System is remembered, and a reload with it is dark before the app has loaded", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await choose(page, "System");
+  await page.reload();
+  await expectDark(page);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expectLight(page);
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await holdAppBack(page);
+  await background(page.locator("body"), DARK_PAGE);
+});
+
+test("another choice stops System following the browser", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await choose(page, "System");
+  await expectDark(page);
+
+  await choose(page, "Light");
+  await expectLight(page);
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expectLight(page);
+
+  await choose(page, "Dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expectDark(page);
 });
 
 test("dark mode stays on while moving around", async ({ page }) => {
@@ -85,22 +142,11 @@ test("dark mode stays on while moving around", async ({ page }) => {
   await expectDark(page);
 });
 
-test("the toggle works from the keyboard", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Pipeline" }).focus();
-  await page.keyboard.press("Tab");
-  await expect(toggle(page)).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expectDark(page);
-  await page.keyboard.press("Space");
-  await expectLight(page);
-});
-
 test("dark mode reaches buttons, dialogs, messages, the chart and the board", async ({ page }) => {
   await page.goto("/");
   const axis = page.getByTestId("revenue-chart").locator(".recharts-cartesian-axis-tick-value").first();
   await expect(axis).toHaveCSS("fill", "rgba(7, 59, 76, 0.6)");
-  await toggle(page).click();
+  await choose(page, "Dark");
   await expect(axis).toHaveCSS("fill", "rgba(205, 216, 219, 0.65)");
 
   await page.goto("/deals");
@@ -129,7 +175,7 @@ test("the Won chip is Sea Green in dark mode and Midnight in light mode", async 
   await background(chip, MIDNIGHT);
   await expect(chip).toHaveCSS("color", SEA_MIST);
 
-  await toggle(page).click();
+  await choose(page, "Dark");
   await background(chip, SEA_GREEN);
   await expect(chip).toHaveCSS("color", MIDNIGHT);
 });

@@ -29,3 +29,17 @@ test("lists recent activity in two columns of five, each linking to its record",
   expect(screen.getByRole("link", { name: "Ada Lovelace" })).toHaveAttribute("href", "/contacts/9");
   expect(screen.getAllByRole("link", { name: "Big deal" })[0]).toHaveAttribute("href", "/deals/1");
 });
+
+test("shows who each entry is by, and nothing for an entry with no author", () => {
+  const record = { kind: "deal" as const, id: 1, name: "Big deal" };
+  const recent = [
+    activity({ description: "By Ada", record, created_by: { id: "u-1", name: "Grace Hopper" } }),
+    activity({ description: "By nobody", record, created_by: null }),
+  ];
+  renderWithProviders(<RecentActivity data={dashboardData({ recent })} onLog={() => {}} />);
+  const [withAuthor, withoutAuthor] = screen.getAllByRole("listitem");
+  expect(withAuthor).toHaveTextContent("Big deal · Grace Hopper · ");
+  expect(withoutAuthor).not.toHaveTextContent("Grace Hopper");
+  expect(withoutAuthor).toHaveTextContent(/Big deal · \S/);
+  expect(withoutAuthor).not.toHaveTextContent("Big deal · ·");
+});

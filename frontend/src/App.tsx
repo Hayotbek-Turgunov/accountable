@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import { Rail } from "./components/Rail";
+import { TopBar } from "./components/TopBar";
 import Contacts from "./pages/Contacts";
 import ContactPage from "./pages/ContactPage";
 import Dashboard from "./pages/Dashboard";
@@ -15,6 +16,7 @@ export default function App() {
     <div className="app">
       <Rail />
       <main className="main">
+        <TopBar />
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/organizations" element={<Organizations />} />

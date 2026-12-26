@@ -31,7 +31,8 @@ export function RecentActivity({ data, onLog }: { data: Dashboard; onLog: () => 
                   <i style={{ background: ACTIVITY_COLORS[a.type] }} />
                   <b>{a.description}</b>
                   <span>
-                    <RecordLink activity={a} /> · {relativeTime(a.occurred_at)}
+                    <RecordLink activity={a} /> · {a.created_by ? `${a.created_by.name} · ` : ""}
+                    {relativeTime(a.occurred_at)}
                   </span>
                 </li>
               ))}

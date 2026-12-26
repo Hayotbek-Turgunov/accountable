@@ -3,12 +3,21 @@
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import Connection, func, insert, select, update
+from sqlalchemy import Connection, insert, select, update
 
 from app import rules
+from app.auth import User
 from app.db import inserted_id
 from app.errors import FieldError, NotFound
-from app.services.records import add_stage_change, can_exist, contact_name
+from app.services.records import (
+    add_stage_change,
+    author_columns,
+    author_fields,
+    can_exist,
+    contact_name,
+    join_authors,
+    search_condition,
+)
 from app.tables import contacts, deals, organizations
 
 
@@ -29,20 +38,23 @@ def deal_dict(row, today: date) -> dict:
         "position": row.position,
         "created_at": row.created_at,
         "updated_at": row.updated_at,
+        **author_fields(row),
     }
 
 
 def _deal_query():
-    return (
+    query = (
         select(
             deals,
             organizations.c.name.label("organization_name"),
             contacts.c.first_name.label("contact_first_name"),
             contacts.c.last_name.label("contact_last_name"),
+            *author_columns(),
         )
         .outerjoin(organizations, organizations.c.id == deals.c.organization_id)
         .outerjoin(contacts, contacts.c.id == deals.c.contact_id)
     )
+    return join_authors(query, deals)
 
 
 def list_deals(
@@ -54,8 +66,9 @@ def list_deals(
     contact_id: int | None = None,
 ) -> list[dict]:
     query = _deal_query().order_by(deals.c.close_date.is_(None), deals.c.close_date, deals.c.id)
-    if q and q.strip():
-        query = query.where(func.lower(deals.c.name).contains(q.strip().lower(), autoescape=True))
+    condition = search_condition([deals.c.name], q)
+    if condition is not None:
+        query = query.where(condition)
     if stage:
         query = query.where(deals.c.stage == stage)
     if organization_id is not None:
@@ -110,14 +123,20 @@ def renumber(conn: Connection, ids: list[int]) -> None:
         conn.execute(update(deals).where(deals.c.id == deal_id).values(position=position))
 
 
-def _won(conn: Connection, deal_id: int, contact_id: int | None, today: date, now: datetime) -> None:
-    """Won: the close date becomes today, and the main contact becomes a customer."""
-    conn.execute(update(deals).where(deals.c.id == deal_id).values(close_date=today, updated_at=now))
+def _won(conn: Connection, deal_id: int, contact_id: int | None, today: date, now: datetime, user: User) -> None:
+    """Won: the close date becomes today, and the main contact becomes a customer (S41: by the same person)."""
+    conn.execute(
+        update(deals).where(deals.c.id == deal_id).values(close_date=today, updated_at=now, updated_by=user.id)
+    )
     if contact_id is not None:
-        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(status="customer", updated_at=now))
+        conn.execute(
+            update(contacts)
+            .where(contacts.c.id == contact_id)
+            .values(status="customer", updated_at=now, updated_by=user.id)
+        )
 
 
-def create_deal(conn: Connection, fields: dict, today: date, now: datetime) -> int:
+def create_deal(conn: Connection, fields: dict, today: date, now: datetime, user: User) -> int:
     _check_links(conn, fields["organization_id"], fields.get("contact_id"))
     stage = fields.get("stage") or "new"
     values: dict[str, Any] = {**fields, "stage": stage}
@@ -127,15 +146,19 @@ def create_deal(conn: Connection, fields: dict, today: date, now: datetime) -> i
         values["close_date"] = today
     # A new deal goes to the top of its column (S11).
     column = column_ids(conn, stage)
-    result = conn.execute(insert(deals).values(**values, position=0, created_at=now, updated_at=now))
+    result = conn.execute(
+        insert(deals).values(
+            **values, position=0, created_at=now, updated_at=now, created_by=user.id, updated_by=user.id
+        )
+    )
     deal_id = inserted_id(result)
     renumber(conn, [deal_id, *column])
     if stage == "won" and values.get("contact_id") is not None:
-        _won(conn, deal_id, values["contact_id"], today, now)
+        _won(conn, deal_id, values["contact_id"], today, now, user)
     return deal_id
 
 
-def update_deal(conn: Connection, deal_id: int, fields: dict, today: date, now: datetime) -> None:
+def update_deal(conn: Connection, deal_id: int, fields: dict, today: date, now: datetime, user: User) -> None:
     row = get_deal_row(conn, deal_id)
     organization_id = fields.get("organization_id", row.organization_id)
     contact_id = fields.get("contact_id", row.contact_id)
@@ -156,10 +179,10 @@ def update_deal(conn: Connection, deal_id: int, fields: dict, today: date, now: 
     if "probability" in fields and fields["probability"] is None:
         del fields["probability"]
     if fields:
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(**fields, updated_at=now))
+        conn.execute(update(deals).where(deals.c.id == deal_id).values(**fields, updated_at=now, updated_by=user.id))
     if new_stage != row.stage:
         # Goes to the top of its new column. A typed probability in the same edit is kept (S3).
-        change_stage(conn, deal_id, new_stage, index=0, today=today, now=now, keep_probability="probability" in fields)
+        change_stage(conn, deal_id, new_stage, 0, today, now, user, keep_probability="probability" in fields)
 
 
 def change_stage(
@@ -169,19 +192,23 @@ def change_stage(
     index: int,
     today: date,
     now: datetime,
+    user: User,
     keep_probability: bool = False,
 ) -> None:
-    """Puts the deal at `index` in `stage`'s column, applying the stage rules if the stage changes."""
+    """Puts the deal at `index` in `stage`'s column, applying the stage rules if the stage changes.
+    The deal is changed by `user` either way. The other cards that get new positions aren't."""
     row = get_deal_row(conn, deal_id)
     old_stage = row.stage
+    values: dict[str, Any] = {"updated_at": now, "updated_by": user.id}
     if stage != old_stage:
-        values = {"stage": stage, "updated_at": now}
+        values["stage"] = stage
         if not keep_probability:
             values["probability"] = rules.default_probability(stage)
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
-        add_stage_change(conn, deal_id, old_stage, stage, now)
+    conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
+    if stage != old_stage:
+        add_stage_change(conn, deal_id, old_stage, stage, now, user)
         if stage == "won":
-            _won(conn, deal_id, row.contact_id, today, now)
+            _won(conn, deal_id, row.contact_id, today, now, user)
         # Reopening a won deal keeps its close date and its contact's status (C11).
 
     column = column_ids(conn, stage, exclude=deal_id)
@@ -192,5 +219,5 @@ def change_stage(
         renumber(conn, column_ids(conn, old_stage))
 
 
-def move(conn: Connection, deal_id: int, stage: str, index: int, today: date, now: datetime) -> None:
-    change_stage(conn, deal_id, stage, index, today, now)
+def move(conn: Connection, deal_id: int, stage: str, index: int, today: date, now: datetime, user: User) -> None:
+    change_stage(conn, deal_id, stage, index, today, now, user)

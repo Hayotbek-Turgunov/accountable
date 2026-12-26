@@ -1,5 +1,5 @@
 import type { ContactDetail, DealDetail, Organization, OrganizationDetail } from "../api/types";
-import { contact, deal } from "./factories";
+import { authored, contact, deal } from "./factories";
 
 let nextOrganizationId = 3000;
 
@@ -14,6 +14,7 @@ export function organization(extra: Partial<Organization> = {}): Organization {
     contact_count: 0,
     open_deal_count: 0,
     open_value: 0,
+    ...authored(),
     ...extra,
   };
 }

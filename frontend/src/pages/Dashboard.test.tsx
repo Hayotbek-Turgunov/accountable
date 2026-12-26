@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from "@testing-library/react";
+import { resetTimeZone, setTimeZone } from "../lib/clock";
 import userEvent from "@testing-library/user-event";
 import { afterEach } from "vitest";
 import { activity, dashboardData } from "../test/factories";
@@ -106,4 +107,21 @@ test("the empty panels offer Log activity and New deal too", async () => {
   const pipeline = screen.getByRole("region", { name: "Pipeline" });
   await userEvent.click(within(pipeline).getByRole("button", { name: "New deal" }));
   expect(await screen.findByRole("dialog", { name: "New deal" })).toBeInTheDocument();
+});
+
+test("until the figures arrive, the heading date is the team's today, then the server's", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    setTimeZone("America/New_York");
+    // 22:30 on 23 Dec in New York, already 24 Dec in UTC.
+    vi.setSystemTime(new Date("2026-12-24T03:30:00Z"));
+    mockApi({ "GET /dashboard": dashboardData({ today: "2026-12-23" }) });
+    renderWithProviders(<Dashboard />);
+    expect(screen.getByText("Wednesday 23 December 2026")).toBeInTheDocument();
+    await screen.findByRole("region", { name: "Revenue" });
+    expect(screen.getByText("Wednesday 23 December 2026")).toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+    resetTimeZone();
+  }
 });

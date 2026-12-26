@@ -1,3 +1,4 @@
+import { resetTimeZone, setTimeZone } from "./clock";
 import {
   daysFromToday,
   formatDate,
@@ -80,4 +81,43 @@ test("plural picks the right form", () => {
 test("shortMoney keeps the sign of negative values", () => {
   expect(shortMoney(-2_500_000)).toBe("$-2.5M");
   expect(shortMoney(999)).toBe("$999");
+});
+
+describe("defaults come from the team clock", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    setTimeZone("America/New_York");
+    // 22:30 on 23 Dec in New York, already 24 Dec in UTC.
+    vi.setSystemTime(new Date("2026-12-24T03:30:00Z"));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    resetTimeZone();
+  });
+
+  test("days from today count from the team's today", () => {
+    expect(daysFromToday("2026-12-23")).toBe(0);
+    expect(daysFromToday("2026-12-24")).toBe(1);
+    expect(daysFromToday("2026-12-22")).toBe(-1);
+  });
+
+  test("relative time counts from the team's now", () => {
+    expect(relativeTime("2026-12-23T22:00:00")).toBe("30 minutes ago");
+    expect(relativeTime("2026-12-23T20:30:00")).toBe("2 hours ago");
+    expect(relativeTime("2026-12-22T23:30:00")).toBe("Yesterday");
+  });
+
+  test("a short date drops the year when it is the team's year", () => {
+    expect(shortDate("2026-12-31")).toBe("31 Dec");
+    expect(shortDate("2027-01-01")).toBe("1 Jan 2027");
+  });
+
+  test("the year turns over on the team's midnight, not UTC's", () => {
+    vi.setSystemTime(new Date("2027-01-01T03:30:00Z"));
+    expect(shortDate("2026-12-31")).toBe("31 Dec");
+    expect(shortDate("2027-01-01")).toBe("1 Jan 2027");
+    vi.setSystemTime(new Date("2027-01-01T05:00:00Z"));
+    expect(shortDate("2027-01-01")).toBe("1 Jan");
+    expect(shortDate("2026-12-31")).toBe("31 Dec 2026");
+  });
 });

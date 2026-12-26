@@ -27,7 +27,7 @@ The rail, the page header, routes, forms and messages, and what the three tables
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /api/search?q=`  | up to 5 organizations, 5 contacts and 5 deals matching `q`, as three lists; each item has what the dropdown shows and the record's `id`     |
 
-Each group is ordered by name. An empty `q` gives three empty lists.
+Organizations and deals are ordered by lowercase name, then `id`. Contacts are ordered by lowercase first name, then lowercase last name, then `id`. A contact or deal with no organization still shows, with `organization_name` null. An empty or blank `q` gives three empty lists.
 
 ## 6.5 Layout and navigation
 
@@ -53,9 +53,9 @@ Each group is ordered by name. An empty `q` gives three empty lists.
 
 - **The box:** 420px wide at most, panel color (white, or black in dark mode) with an 8px radius and no outline, a Search icon at its left and the placeholder "Search organizations, contacts and deals".
 - **The dropdown:** opens under the box once something is typed, 200ms after typing stops, as wide as the box. It's a panel with a 16px radius and a soft shadow in both modes (S32). Each group has a small muted heading, "Organizations", "Contacts" or "Deals", and up to 5 rows (S37).
-- **Rows:** 48px tall with the usual hover tint. The name is on the left, and a muted line under it says more: the industry for an organization, the organization and job title for a contact, and the organization and stage for a deal.
+- **Rows:** 48px tall with the usual hover tint. The name is on the left, and a muted line under it says more: the industry for an organization, "Organization · Job title" for a contact, and "Organization · Stage" for a deal. A part the record doesn't have is left out, with its separator.
 - **No matches:** the dropdown says `No results for "xyz"`.
-- **Picking:** clicking a row, or Enter on the highlighted one, opens the record, closes the dropdown and clears the box. Up and Down move the highlight through all three groups in order, and Escape closes the dropdown. A click outside closes it and keeps what was typed.
+- **Picking:** clicking a row, or Enter on the highlighted one, opens the record, closes the dropdown and clears the box. Up and Down move the highlight through all three groups in order and wrap around, so Down on the last row goes to the first and Up on the first goes to the last, and Escape closes the dropdown. A click outside closes it and keeps what was typed.
 - It's a combobox for screen readers, with the groups announced.
 - **A failed search** shows "Search isn't working. Try again." in the dropdown.
 

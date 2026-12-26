@@ -6,6 +6,12 @@ import { dashboardData, deal } from "./test/factories";
 import { mockApi, renderWithProviders } from "./test/render";
 
 vi.mock("recharts", () => import("./test/rechartsStub"));
+vi.mock("./components/search/GlobalSearch", () => ({
+  GlobalSearch: () => <input aria-label="Search records" />,
+}));
+vi.mock("./components/UserMenu", () => ({
+  UserMenu: () => <button type="button">Account</button>,
+}));
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -23,6 +29,15 @@ test("the rail links to every section", () => {
   for (const name of ["Dashboard", "Orgs", "Contacts", "Deals", "Pipeline"]) {
     expect(screen.getByRole("link", { name })).toBeInTheDocument();
   }
+});
+
+test("the top bar sits above the page on every route", async () => {
+  api();
+  renderWithProviders(<App />, { route: "/deals" });
+  const search = screen.getByRole("textbox", { name: "Search records" });
+  const heading = await screen.findByRole("heading", { name: "Deals", level: 1 });
+  expect(search.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByRole("main")).toContainElement(search);
 });
 
 test("the dashboard is the home page", async () => {

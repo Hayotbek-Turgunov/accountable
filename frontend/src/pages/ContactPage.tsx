@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useContact } from "../api/hooks";
 import { ActivityForm } from "../components/ActivityForm";
+import { Authorship } from "../components/Authorship";
 import { LateChip, StageChip, StatusChip } from "../components/Chip";
 import { DeleteRecord } from "../components/ConfirmDelete";
 import { EmptyState } from "../components/EmptyState";
@@ -57,6 +58,7 @@ export default function ContactPage() {
               <Detail label="Email">{contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}</Detail>
               <Detail label="Phone">{contact.phone && <span className="mono">{contact.phone}</span>}</Detail>
             </dl>
+            <Authorship record={contact} />
           </section>
           <section className="panel" aria-label="Deals">
             <div className="panel-head">

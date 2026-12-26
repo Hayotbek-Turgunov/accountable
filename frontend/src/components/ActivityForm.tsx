@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useContacts, useDeals, useSaveActivity } from "../api/hooks";
 import type { Activity, ActivityType } from "../api/types";
 import { Field, FormFooter, serverErrors } from "../forms/Field";
+import { now } from "../lib/clock";
 import { parseDateTime, toLocalInput } from "../lib/format";
 import { Modal } from "./Modal";
 import { useToast } from "./Toast";
@@ -29,7 +30,7 @@ function initialValues(activity: Activity | undefined, contactId?: number, dealI
   return {
     type,
     description: activity?.description ?? "",
-    occurred_at: toLocalInput(activity ? parseDateTime(activity.occurred_at) : new Date()),
+    occurred_at: toLocalInput(activity ? parseDateTime(activity.occurred_at) : now()),
     follow_up_date: activity?.follow_up_date ?? "",
     done: activity?.done ?? false,
     record,

@@ -3,6 +3,11 @@ import { DEFAULT_PROBABILITY } from "../lib/stages";
 
 let nextId = 1;
 
+/** The time and author fields every saved record has. No author, like sample data. */
+export function authored(): Pick<Deal, "created_at" | "updated_at" | "created_by" | "updated_by"> {
+  return { created_at: "2026-12-20T09:00:00", updated_at: "2026-12-20T09:00:00", created_by: null, updated_by: null };
+}
+
 export function deal(stage: Stage, value: number, position: number, extra: Partial<Deal> = {}): Deal {
   const id = nextId++;
   const probability = extra.probability ?? DEFAULT_PROBABILITY[stage];
@@ -20,6 +25,7 @@ export function deal(stage: Stage, value: number, position: number, extra: Parti
     close_date: "2027-03-01",
     late: false,
     position,
+    ...authored(),
     ...extra,
   };
 }
@@ -38,6 +44,8 @@ export function activity(extra: Partial<Activity> = {}): Activity {
     follow_up_state: null,
     locked: false,
     record: { kind: "contact", id: 1, name: "Ada Lovelace" },
+    created_by: null,
+    updated_by: null,
     ...extra,
   };
 }
@@ -87,6 +95,7 @@ export function contact(extra: Partial<Contact> = {}): Contact {
     organization_id: null,
     organization_name: null,
     status: "lead",
+    ...authored(),
     ...extra,
   };
 }

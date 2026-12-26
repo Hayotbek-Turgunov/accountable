@@ -1,21 +1,38 @@
 import { test as base, expect, type APIRequestContext, type Locator, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { TOKEN_FILE } from "../playwright.config";
 
 export { expect };
 
+/** An API failure a spec expects, such as the 401 for a wrong password. Matched by status and part of the address. */
+export type ExpectedFailure = { status: number; path: string };
+
 /**
  * The test function every spec uses. It fails the test if the browser console shows an
- * error, the page throws, or a request to the API fails.
+ * error, the page throws, or a request to the API fails. A spec that provokes a failure on purpose
+ * lists it with `test.use({ expectedFailures: [...] })`, and only those requests are let through.
  */
-export const test = base.extend<{ consoleWatch: void }>({
+export const test = base.extend<{ consoleWatch: void; expectedFailures: ExpectedFailure[] }>({
+  expectedFailures: [[], { option: true }],
   consoleWatch: [
-    async ({ page }, use) => {
+    async ({ page, expectedFailures }, use) => {
       const problems: string[] = [];
+      const expected = (status: number, url: string) =>
+        expectedFailures.some((failure) => failure.status === status && url.includes(failure.path));
       page.on("console", (message) => {
-        if (message.type() === "error") problems.push(`console error: ${message.text()}`);
+        if (message.type() !== "error") return;
+        // The browser logs a failed request as "Failed to load resource: ... status of 401".
+        const status = /status of (\d+)/.exec(message.text())?.[1];
+        if (status && expected(Number(status), message.location().url)) return;
+        problems.push(`console error: ${message.text()}`);
       });
       page.on("pageerror", (error) => problems.push(`page error: ${error.message}`));
       page.on("response", (response) => {
-        if (response.url().includes("/api/") && response.status() >= 400) {
+        if (
+          response.url().includes("/api/") &&
+          response.status() >= 400 &&
+          !expected(response.status(), response.url())
+        ) {
           problems.push(`request failed: ${response.status()} ${response.url()}`);
         }
       });
@@ -69,15 +86,22 @@ export async function drag(
 /** A record from the API, as far as the tests read it: organizations and deals have a name, contacts a first name. */
 export type Row = { id: number; name: string; first_name: string } & Record<string, unknown>;
 
-/** Shortcuts to the test backend's API, through the frontend's proxy. */
+/** The local account's token, saved by global setup. */
+export function localToken(): string {
+  return readFileSync(TOKEN_FILE, "utf8").trim();
+}
+
+const authorized = () => ({ Authorization: `Bearer ${localToken()}` });
+
+/** Shortcuts to the test backend's API, through the frontend's proxy, signed in as the local account. */
 export async function api<T = Row>(request: APIRequestContext, path: string): Promise<T> {
-  const response = await request.get(`/api${path}`);
+  const response = await request.get(`/api${path}`, { headers: authorized() });
   expect(response.ok(), `GET /api${path}`).toBeTruthy();
   return (await response.json()) as T;
 }
 
 export async function apiPost<T = Row>(request: APIRequestContext, path: string, data: unknown): Promise<T> {
-  const response = await request.post(`/api${path}`, { data });
+  const response = await request.post(`/api${path}`, { data, headers: authorized() });
   expect(response.ok(), `POST /api${path}: ${await response.text()}`).toBeTruthy();
   return (await response.json()) as T;
 }

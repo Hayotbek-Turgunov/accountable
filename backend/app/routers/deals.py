@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.deps import Conn, Now, Today
+from app.deps import Conn, CurrentUser, Now, Today
 from app.schemas import DealCreate, DealMove, DealUpdate, Stage
 from app.services import deals, deletes, timeline
 
@@ -23,8 +23,9 @@ def create_deal(
     conn: Conn,
     today: Today,
     at: Now,
+    user: CurrentUser,
 ):
-    deal_id = deals.create_deal(conn, body.model_dump(), today, at)
+    deal_id = deals.create_deal(conn, body.model_dump(), today, at, user)
     return deals.get_deal(conn, deal_id, today)
 
 
@@ -44,8 +45,9 @@ def update_deal(
     conn: Conn,
     today: Today,
     at: Now,
+    user: CurrentUser,
 ):
-    deals.update_deal(conn, deal_id, body.model_dump(exclude_unset=True), today, at)
+    deals.update_deal(conn, deal_id, body.model_dump(exclude_unset=True), today, at, user)
     return deals.get_deal(conn, deal_id, today)
 
 
@@ -56,8 +58,9 @@ def move_deal(
     conn: Conn,
     today: Today,
     at: Now,
+    user: CurrentUser,
 ):
-    deals.move(conn, deal_id, body.stage, body.index, today, at)
+    deals.move(conn, deal_id, body.stage, body.index, today, at, user)
     return deals.get_deal(conn, deal_id, today)
 
 

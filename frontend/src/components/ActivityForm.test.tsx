@@ -1,4 +1,5 @@
 import { screen, waitFor } from "@testing-library/react";
+import { resetTimeZone, setTimeZone } from "../lib/clock";
 import userEvent from "@testing-library/user-event";
 import { activity, contact, deal } from "../test/factories";
 import { mockApi, renderWithProviders, respond } from "../test/render";
@@ -189,4 +190,32 @@ test("cancel closes without saving", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(onClose).toHaveBeenCalled();
   expect(calls.some((c) => c.method === "POST")).toBe(false);
+});
+
+describe("the default time", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    setTimeZone("America/New_York");
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    resetTimeZone();
+  });
+
+  test("a new activity starts at the team's time, not the computer's", () => {
+    // 22:30 on 23 Dec in New York, already 24 Dec in UTC.
+    vi.setSystemTime(new Date("2026-12-24T03:30:00Z"));
+    mockApi(lists);
+    renderWithProviders(<ActivityForm contactId={3} onClose={() => {}} />);
+    expect(screen.getByLabelText("When")).toHaveValue("2026-12-23T22:30");
+  });
+
+  test("an existing activity keeps its own time", () => {
+    vi.setSystemTime(new Date("2026-12-24T03:30:00Z"));
+    mockApi(lists);
+    renderWithProviders(
+      <ActivityForm activity={activity({ occurred_at: "2026-12-20T10:30:00" })} onClose={() => {}} />,
+    );
+    expect(screen.getByLabelText("When")).toHaveValue("2026-12-20T10:30");
+  });
 });

@@ -1,20 +1,11 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection
 
-from app.deps import Conn, Now, Today
+from app.deps import Conn, CurrentUser, Now, Today
 from app.schemas import OrganizationCreate, OrganizationUpdate
 from app.services import deletes, records, timeline
 from app.services.deals import list_deals
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
-
-
-def _summary(conn: Connection, org_id: int) -> dict:
-    row = records.get_organization_row(conn, org_id)
-    for item in records.list_organizations(conn):
-        if item["id"] == org_id:
-            return item
-    return records.org_dict(row)
 
 
 @router.get("")
@@ -27,9 +18,10 @@ def create_organization(
     body: OrganizationCreate,
     conn: Conn,
     at: Now,
+    user: CurrentUser,
 ):
-    org_id = records.create_organization(conn, body.model_dump(), at)
-    return _summary(conn, org_id)
+    org_id = records.create_organization(conn, body.model_dump(), at, user)
+    return records.get_organization(conn, org_id)
 
 
 @router.get("/{org_id}")
@@ -39,7 +31,7 @@ def get_organization(
     today: Today,
 ):
     return {
-        **_summary(conn, org_id),
+        **records.get_organization(conn, org_id),
         "contacts": records.list_contacts(conn, organization_id=org_id),
         "deals": list_deals(conn, today, organization_id=org_id),
         "timeline": timeline.organization_timeline(conn, org_id, today),
@@ -52,9 +44,10 @@ def update_organization(
     body: OrganizationUpdate,
     conn: Conn,
     at: Now,
+    user: CurrentUser,
 ):
-    records.update_organization(conn, org_id, body.model_dump(exclude_unset=True), at)
-    return _summary(conn, org_id)
+    records.update_organization(conn, org_id, body.model_dump(exclude_unset=True), at, user)
+    return records.get_organization(conn, org_id)
 
 
 @router.get("/{org_id}/delete-impact")

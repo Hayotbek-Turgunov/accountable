@@ -3,7 +3,17 @@ export type Status = "lead" | "qualified" | "customer";
 export type ActivityType = "note" | "call" | "email" | "stage_change";
 export type FollowUpState = "overdue" | "upcoming" | "later" | "done" | null;
 
-export type Organization = {
+/** Who added or last changed a record: the person's display name, or null for sample data and older records. */
+export type Author = { id: string; name: string } | null;
+
+type Authored = {
+  created_at: string;
+  updated_at: string;
+  created_by: Author;
+  updated_by: Author;
+};
+
+export type Organization = Authored & {
   id: number;
   name: string;
   website: string | null;
@@ -14,7 +24,7 @@ export type Organization = {
   open_value: number;
 };
 
-export type Contact = {
+export type Contact = Authored & {
   id: number;
   first_name: string;
   last_name: string | null;
@@ -27,7 +37,7 @@ export type Contact = {
   status: Status;
 };
 
-export type Deal = {
+export type Deal = Authored & {
   id: number;
   name: string;
   organization_id: number | null;
@@ -58,6 +68,8 @@ export type Activity = {
   locked: boolean;
   record: RecordRef;
   days_late?: number;
+  created_by: Author;
+  updated_by: Author;
 };
 
 export type OrganizationDetail = Organization & { contacts: Contact[]; deals: Deal[]; timeline: Activity[] };

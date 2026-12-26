@@ -159,3 +159,26 @@ test("says so when the deal doesn't exist", async () => {
   expect(await screen.findByRole("heading", { name: "This deal doesn't exist" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Back to the list" })).toHaveAttribute("href", "/deals");
 });
+
+test("shows who added and last changed the deal, under the details", async () => {
+  mockApi({
+    "GET /deals/1": {
+      ...open,
+      created_at: "2026-12-23T10:00:00",
+      updated_at: "2026-12-24T09:00:00",
+      created_by: { id: "u-1", name: "Ada Lovelace" },
+      updated_by: { id: "u-2", name: "Grace Hopper" },
+    },
+  });
+  renderPage();
+  const details = await screen.findByRole("region", { name: "Details" });
+  expect(within(details).getByText("Added by Ada Lovelace, 23 Dec 2026")).toBeInTheDocument();
+  expect(within(details).getByText("Last changed by Grace Hopper, 24 Dec 2026")).toBeInTheDocument();
+});
+
+test("a deal with no author says so", async () => {
+  mockApi({ "GET /deals/1": open });
+  renderPage();
+  const details = await screen.findByRole("region", { name: "Details" });
+  expect(within(details).getByText("Author not recorded")).toBeInTheDocument();
+});

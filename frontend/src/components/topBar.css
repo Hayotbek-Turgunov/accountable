@@ -1,0 +1,14 @@
+/* Sits in the first 64px of the main area, which has 32px of top padding of its own. */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 64px;
+  margin-top: -32px;
+  flex-shrink: 0;
+}
+.top-bar > :last-child {
+  margin-left: auto;
+  flex-shrink: 0;
+}

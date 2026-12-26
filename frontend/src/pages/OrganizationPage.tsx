@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useOrganization } from "../api/hooks";
+import { Authorship } from "../components/Authorship";
 import { LateChip, StageChip, StatusChip } from "../components/Chip";
 import { DeleteRecord } from "../components/ConfirmDelete";
 import { EmptyState } from "../components/EmptyState";
@@ -55,6 +56,7 @@ export default function OrganizationPage() {
               </Detail>
               <Detail label="Notes">{org.notes && <span className="notes">{org.notes}</span>}</Detail>
             </dl>
+            <Authorship record={org} />
           </section>
           <section className="panel" aria-label="Contacts">
             <div className="panel-head">

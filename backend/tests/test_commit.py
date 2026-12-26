@@ -1,12 +1,13 @@
 import pytest
-from app.main import app
 from app.tables import organizations
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
+from tests.conftest import PERSON_A, bearer
+
 
 @pytest.fixture
-def rows_when_answered(client, engine):
+def rows_when_answered(app, signer, engine):
     """How many organizations another request would see at the moment each response starts."""
     seen = []
 
@@ -19,7 +20,7 @@ def rows_when_answered(client, engine):
 
         await app(scope, receive, watched_send)
 
-    return TestClient(watched), seen
+    return TestClient(watched, headers=bearer(signer.token(PERSON_A))), seen
 
 
 def test_a_change_is_committed_before_the_response_is_sent(rows_when_answered):

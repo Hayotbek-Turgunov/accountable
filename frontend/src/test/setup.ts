@@ -1,5 +1,11 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
+import { installMatchMedia, resetDevice } from "./device";
 
-afterEach(() => cleanup());
+installMatchMedia();
+
+afterEach(() => {
+  cleanup();
+  resetDevice();
+});

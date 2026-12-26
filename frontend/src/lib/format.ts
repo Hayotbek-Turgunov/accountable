@@ -1,3 +1,5 @@
+import { now as teamNow, today as teamToday } from "./clock";
+
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
 /** $48,200 */
@@ -47,7 +49,7 @@ export function formatDate(iso: string | null | undefined): string {
 }
 
 /** 29 Dec, adding the year only when it isn't this year's. */
-export function shortDate(iso: string, today: Date = new Date()): string {
+export function shortDate(iso: string, today: Date = teamToday()): string {
   const date = parseDate(iso);
   const month = date.toLocaleString("en-US", { month: "short" });
   return date.getFullYear() === today.getFullYear()
@@ -74,7 +76,7 @@ function startOfDay(date: Date): number {
 }
 
 /** "Just now", "5 minutes ago", "2 hours ago", "Yesterday", "3 days ago", then the date. */
-export function relativeTime(iso: string, now: Date = new Date()): string {
+export function relativeTime(iso: string, now: Date = teamNow()): string {
   const then = parseDateTime(iso);
   const seconds = Math.round((now.getTime() - then.getTime()) / 1000);
   if (seconds < 0) return formatDate(toIsoDate(then));
@@ -92,7 +94,7 @@ export function relativeTime(iso: string, now: Date = new Date()): string {
 }
 
 /** Whole days from today to the date: negative when it has passed. */
-export function daysFromToday(iso: string, today: Date = new Date()): number {
+export function daysFromToday(iso: string, today: Date = teamToday()): number {
   return Math.round((startOfDay(parseDate(iso)) - startOfDay(today)) / 86_400_000);
 }
 

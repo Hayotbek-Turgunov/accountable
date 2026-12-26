@@ -83,8 +83,7 @@ textarea {
   place-items: center;
   margin-bottom: 24px;
 }
-.rail a,
-.rail .theme-toggle {
+.rail a {
   width: 76px;
   padding: 10px 0;
   border-radius: 12px;
@@ -101,14 +100,7 @@ textarea {
     background 0.15s,
     opacity 0.15s;
 }
-.rail .theme-toggle {
-  margin-top: auto;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.rail a:hover,
-.rail .theme-toggle:hover {
+.rail a:hover {
   opacity: 1;
   background: var(--rail-hover);
 }
@@ -121,8 +113,7 @@ textarea {
 .rail a.active svg {
   stroke: var(--sea-green);
 }
-.rail a:focus-visible,
-.rail .theme-toggle:focus-visible {
+.rail a:focus-visible {
   outline: 2px solid var(--sea-green);
   outline-offset: 2px;
 }
@@ -812,7 +803,7 @@ textarea {
   padding: 14px 10px 10px;
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 210px);
+  max-height: calc(100vh - 266px);
   min-height: 240px;
 }
 .column-head {

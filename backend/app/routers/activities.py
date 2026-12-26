@@ -3,7 +3,7 @@ from datetime import date
 from fastapi import APIRouter
 from sqlalchemy import Connection
 
-from app.deps import Conn, Now, Today
+from app.deps import Conn, CurrentUser, Now, Today
 from app.schemas import ActivityCreate, ActivityUpdate
 from app.services import records
 from app.tables import activities
@@ -21,8 +21,9 @@ def create_activity(
     conn: Conn,
     today: Today,
     at: Now,
+    user: CurrentUser,
 ):
-    activity_id = records.create_activity(conn, body.model_dump(), at)
+    activity_id = records.create_activity(conn, body.model_dump(), at, user)
     return _one(conn, activity_id, today)
 
 
@@ -33,8 +34,9 @@ def update_activity(
     conn: Conn,
     today: Today,
     at: Now,
+    user: CurrentUser,
 ):
-    records.update_activity(conn, activity_id, body.model_dump(exclude_unset=True), at)
+    records.update_activity(conn, activity_id, body.model_dump(exclude_unset=True), at, user)
     return _one(conn, activity_id, today)
 
 

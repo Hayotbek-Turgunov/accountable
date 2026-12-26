@@ -1,21 +1,11 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, select
 
-from app.deps import Conn, Now, Today
+from app.deps import Conn, CurrentUser, Now, Today
 from app.schemas import ContactCreate, ContactUpdate, Status
 from app.services import deletes, records, timeline
 from app.services.deals import list_deals
-from app.tables import organizations
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
-
-
-def _one(conn: Connection, contact_id: int) -> dict:
-    row = records.get_contact_row(conn, contact_id)
-    org_name = None
-    if row.organization_id is not None:
-        org_name = conn.scalar(select(organizations.c.name).where(organizations.c.id == row.organization_id))
-    return records.contact_dict(row, org_name)
 
 
 @router.get("")
@@ -32,9 +22,10 @@ def create_contact(
     body: ContactCreate,
     conn: Conn,
     at: Now,
+    user: CurrentUser,
 ):
-    contact_id = records.create_contact(conn, body.model_dump(), at)
-    return _one(conn, contact_id)
+    contact_id = records.create_contact(conn, body.model_dump(), at, user)
+    return records.get_contact(conn, contact_id)
 
 
 @router.get("/{contact_id}")
@@ -44,7 +35,7 @@ def get_contact(
     today: Today,
 ):
     return {
-        **_one(conn, contact_id),
+        **records.get_contact(conn, contact_id),
         "deals": list_deals(conn, today, contact_id=contact_id),
         "timeline": timeline.contact_timeline(conn, contact_id, today),
     }
@@ -56,9 +47,10 @@ def update_contact(
     body: ContactUpdate,
     conn: Conn,
     at: Now,
+    user: CurrentUser,
 ):
-    records.update_contact(conn, contact_id, body.model_dump(exclude_unset=True), at)
-    return _one(conn, contact_id)
+    records.update_contact(conn, contact_id, body.model_dump(exclude_unset=True), at, user)
+    return records.get_contact(conn, contact_id)
 
 
 @router.get("/{contact_id}/delete-impact")

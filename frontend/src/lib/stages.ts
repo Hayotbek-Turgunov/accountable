@@ -1,4 +1,5 @@
 import type { Deal, Stage, Status } from "../api/types";
+import { today as teamToday } from "./clock";
 
 export const STAGES: Stage[] = ["new", "qualified", "proposal", "negotiation", "won", "lost"];
 export const OPEN_STAGES: Stage[] = ["new", "qualified", "proposal", "negotiation"];
@@ -77,7 +78,13 @@ export function groupByStage(deals: Deal[]): Record<Stage, Deal[]> {
  * Moves a deal to `index` in `stage`, as the server will: the stage's probability and the
  * expected revenue follow, and both columns are renumbered. Returns a new list.
  */
-export function moveDeal(deals: Deal[], dealId: number, stage: Stage, index: number, today: Date = new Date()): Deal[] {
+export function moveDeal(
+  deals: Deal[],
+  dealId: number,
+  stage: Stage,
+  index: number,
+  today: Date = teamToday(),
+): Deal[] {
   const moving = deals.find((d) => d.id === dealId);
   if (!moving) return deals;
   const changed = moving.stage !== stage;

@@ -7,6 +7,7 @@ from sqlalchemy import Connection, delete, insert, select, update
 
 from app import rules
 from app.db import inserted_id
+from app.deps import get_now
 from app.tables import ALL_TABLES, activities, contacts, deals, organizations
 
 ORGANIZATIONS = [
@@ -406,9 +407,9 @@ class _Seeder:
 
 
 def seed(connection: Connection, today: date | None = None, now: datetime | None = None) -> None:
-    """Replaces everything with fresh sample data."""
-    today = today or date.today()
-    now = now or datetime.now().replace(microsecond=0)
+    """Replaces everything with fresh sample data. "Today" is the date in the team time zone, and nobody is the author."""
+    now = now or get_now()
+    today = today or now.date()
     if now.date() != today:
         now = _at(today, 12)
     _Seeder(connection, today, now).run()

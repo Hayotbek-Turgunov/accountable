@@ -1,3 +1,4 @@
+import { resetTimeZone, setTimeZone } from "./clock";
 import { deal } from "../test/factories";
 import {
   boardTotals,
@@ -68,4 +69,32 @@ test("late follows the stage", () => {
   const a = deal("proposal", 1000, 0, { close_date: "2026-12-01", late: true });
   expect(moveDeal([a], a.id, "lost", 0, today)[0].late).toBe(false);
   expect(moveDeal([a], a.id, "qualified", 0, today)[0].late).toBe(true);
+});
+
+describe("the team's clock", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    setTimeZone("America/New_York");
+    // 22:30 on 23 Dec in New York, already 24 Dec in UTC.
+    vi.setSystemTime(new Date("2026-12-24T03:30:00Z"));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    resetTimeZone();
+  });
+
+  test("a deal won now gets the team's date as its close date", () => {
+    const a = deal("negotiation", 1000, 0, { close_date: "2027-03-01" });
+    expect(moveDeal([a], a.id, "won", 0)[0].close_date).toBe("2026-12-23");
+  });
+
+  test("late is worked out against the team's today", () => {
+    const due = deal("proposal", 1000, 0, { close_date: "2026-12-23" });
+    const yesterday = deal("proposal", 1000, 1, { close_date: "2026-12-22" });
+    const moved = moveDeal([due, yesterday], due.id, "negotiation", 0);
+    expect(moved.find((d) => d.id === due.id)?.late).toBe(false);
+    expect(moveDeal([due, yesterday], yesterday.id, "negotiation", 0).find((d) => d.id === yesterday.id)?.late).toBe(
+      true,
+    );
+  });
 });

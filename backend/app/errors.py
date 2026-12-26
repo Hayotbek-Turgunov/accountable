@@ -16,6 +16,13 @@ class NotFound(Exception):
         self.what = what
 
 
+class Unauthorized(Exception):
+    """No token, or one that can't be trusted."""
+
+    def __init__(self, message: str = "Sign in to continue"):
+        self.message = message
+
+
 class Locked(Exception):
     def __init__(self, message: str):
         self.message = message
@@ -47,6 +54,10 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(NotFound)
     async def _not_found(_request: Request, exc: NotFound):
         return JSONResponse(status_code=404, content={"detail": f"{exc.what} not found"})
+
+    @app.exception_handler(Unauthorized)
+    async def _unauthorized(_request: Request, exc: Unauthorized):
+        return JSONResponse(status_code=401, content={"detail": exc.message}, headers={"WWW-Authenticate": "Bearer"})
 
     @app.exception_handler(Locked)
     async def _locked(_request: Request, exc: Locked):

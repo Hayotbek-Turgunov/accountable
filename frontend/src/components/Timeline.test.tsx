@@ -157,3 +157,16 @@ test("a failed delete shows the error and leaves the dialog open", async () => {
   expect(await screen.findByText("Cannot delete")).toBeInTheDocument();
   expect(screen.getByRole("dialog")).toBeInTheDocument();
 });
+
+test("each entry shows who it is by, before the time, and nothing when it has no author", () => {
+  const items = [
+    activity({ id: 1, description: "By Grace", created_by: { id: "u-1", name: "Grace Hopper" } }),
+    activity({ id: 2, description: "By nobody", created_by: null }),
+  ];
+  renderWithProviders(<Timeline items={items} />);
+  const [withAuthor, withoutAuthor] = screen.getAllByRole("listitem");
+  const meta = within(withAuthor).getByText("Grace Hopper", { selector: ".meta span" });
+  expect(meta.nextElementSibling).toHaveTextContent("20 Dec 2026, 10:00");
+  expect(withoutAuthor.querySelector(".meta")?.firstElementChild).toHaveTextContent("20 Dec 2026, 10:00");
+  expect(within(withoutAuthor).queryByText("Grace Hopper")).not.toBeInTheDocument();
+});
