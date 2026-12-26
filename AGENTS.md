@@ -4,7 +4,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: read this first. It describes the whole product as it stands today
+- `docs/spec.md`: read this first. It summarizes the whole product as it stands today and indexes the area files
+- `docs/specs/<area>.md`: the detail, one file per product area (deals, contacts, dashboard and so on). After `docs/spec.md`, read only the area files the current change touches, not all of them
 - `docs/changes/<branch name>/`: one folder for each change, with its `intent.md` and `plan.md`. Only read the current change's folder, the one named after the current branch. The others are history
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: the coding standards. Read it before writing or changing code
@@ -14,7 +15,9 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 ## When the build differs from the plan
 
-If what you build differs from the current change's `plan.md` or from `docs/spec.md`, even for the better, update that document in the same change and say so in your reply. If it goes against `intent.md`, such as touching a part it says won't change, ask the user first.
+Keep the spec up to date in the same change: every area file in `docs/specs/` that the change affects, and `docs/spec.md` if the summary or the index no longer matches.
+
+If what you build differs from the current change's `plan.md`, from `docs/spec.md` or from an area file, even for the better, update that document in the same change and say so in your reply. If it goes against `intent.md`, such as touching a part it says won't change, ask the user first.
 
 ## Testing
 

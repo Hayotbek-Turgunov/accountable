@@ -86,6 +86,13 @@ A lefthook pre-commit hook formats the staged files, then runs lint, types and g
 
 The GitHub Actions workflow in `.github/workflows/ci.yml` runs `npm run check:quick` on every push, so it leaves out the end-to-end tests. Nothing in CI needs a browser now, and the step that uploaded the Playwright report is gone. The end-to-end tests run only on a developer's machine, through `npm run check` or `npm test`.
 
+## Spec split by area (2026-12-26)
+
+`docs/spec.md` is now a short summary of the product (problem, product, what's left out) with an index, and the detail moved to one file per area in `docs/specs/`: navigation, organizations, contacts, deals, pipeline, activities, dashboard, appearance and platform. The text moved unchanged, with every requirement, decision and section number kept, so code comments still point to the right place. `AGENTS.md` and `docs/REVIEW.md` now cover the area files. No code changed.
+
+- `frontend/src/styles/tokens.test.ts` reads the color table from `docs/spec.md`, which is now in `docs/specs/appearance.md`. Until its path changes, that test fails.
+- `.claude/agents/ui-check.md` and `.claude/agents/reviewer.md` still say to read `docs/spec.md` for the routes, the visual design and the color tokens, which are now in the area files.
+
 ## Ideas for later
 
 - Show only recent deals in the Won and Lost columns, since they keep growing (spec C2).

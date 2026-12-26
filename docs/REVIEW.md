@@ -9,8 +9,8 @@ Make a separate pass over every change for each of these:
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Tests and fixes:** each new test would fail without the change it covers. Undo the change in a scratch copy to check any you doubt. A fix or a check covers every place the problem can occur, not only the one where it was found.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
-- **Not in spec.md:** flag any code that does something `docs/spec.md` doesn't describe.
+- **Matches spec.md and plan.md:** the change does what `plan.md` and the spec say, with nothing missing and nothing extra. The spec is `docs/spec.md` plus the area files in `docs/specs/` that the change touches, found through the index in `docs/spec.md`. Check the requirements, decisions, business rules, API and screens in each of those files. Also check that the area files the change affects were updated in the same change, and that `docs/spec.md` still matches if its summary or index changed.
+- **Not in spec.md:** flag any code that does something neither `docs/spec.md` nor the area files in `docs/specs/` describe.
 - **Coding standards:** the change follows `docs/STANDARDS.md`.
 
 ## Important
