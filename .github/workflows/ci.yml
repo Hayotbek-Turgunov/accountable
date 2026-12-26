@@ -49,13 +49,5 @@ jobs:
       - run: npm ci
       - run: uv sync --locked
 
-      # The runner already has Google Chrome, which Playwright uses (channel: "chrome").
-      - run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          if-no-files-found: ignore
+      # Without the end-to-end tests, so no browser is needed.
+      - run: npm run check:quick

@@ -26,6 +26,8 @@ If what you build differs from the current change's `plan.md` or from `docs/spec
 
 `npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes the formatting. `gitleaks` must be installed (`brew install gitleaks`).
 
+CI (`.github/workflows/ci.yml`) runs `npm run check:quick` on every push, so GitHub never runs the end-to-end tests. Run `npm run check` yourself before you push to cover them.
+
 ## Hooks
 
 - Git, `lefthook.yml` (installed by `npm install`): the pre-commit hook formats the staged files, then runs lint, types and gitleaks on what is staged. It skips the tests, so run `npm run check` yourself before you push.

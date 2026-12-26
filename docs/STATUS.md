@@ -82,6 +82,10 @@ A second review against `docs/REVIEW.md` found no Important issues. It found the
 
 A lefthook pre-commit hook formats the staged files, then runs lint, types and gitleaks (about 10 seconds, no tests). Two Claude Code hooks live in `.claude/hooks/`: one runs `npm run check:quick` when the agent finishes a turn and blocks once if it fails, the other blocks edits to `.env`. Details are in AGENTS.md.
 
+## CI (2026-12-26)
+
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs `npm run check:quick` on every push, so it leaves out the end-to-end tests. Nothing in CI needs a browser now, and the step that uploaded the Playwright report is gone. The end-to-end tests run only on a developer's machine, through `npm run check` or `npm test`.
+
 ## Ideas for later
 
 - Show only recent deals in the Won and Lost columns, since they keep growing (spec C2).
