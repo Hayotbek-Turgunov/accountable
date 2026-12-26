@@ -118,6 +118,14 @@ test("a server error on /api/me keeps the saved session and shows the connection
   expect(localStorage.getItem("accountable-local-token")).toBe("saved-token");
 });
 
+test("a 503 on /api/me, when the server can't check the sign-in, keeps the saved session", async () => {
+  localStorage.setItem("accountable-local-token", "saved-token");
+  mockApi({ "GET /config": LOCAL_CONFIG, "GET /me": respond(503, { detail: "Couldn't check the sign-in" }) });
+  renderGate();
+  expect(await screen.findByRole("alert")).toHaveTextContent("Can't reach the sign-in service");
+  expect(localStorage.getItem("accountable-local-token")).toBe("saved-token");
+});
+
 test("signing in works after the server was down at the start", async () => {
   mockApi({
     "GET /config": () => {

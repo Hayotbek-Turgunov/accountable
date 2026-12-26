@@ -144,6 +144,7 @@ FastAPI under `/api`, JSON in and out. Every route needs a valid token, sent as 
 - **PATCH** changes only the fields it's sent.
 - **Errors:**
   - 401 for a missing, invalid or expired token (FR39).
+  - 503 when the deployed app can't fetch the public keys it checks tokens with (S43). The frontend keeps the session, so the person isn't signed out by a network blip.
   - 422 for invalid input, with a message for each field, shown under that field in the form.
   - 404 for a missing record, including an ID too big for the database. A bad ID in a body is a 422.
   - 409 for changing or deleting a stage change entry.

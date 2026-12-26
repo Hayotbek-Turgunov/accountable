@@ -279,7 +279,7 @@ def test_the_public_keys_are_fetched_from_the_projects_address_once(signer, monk
     assert made == [f"{SUPABASE_URL}/auth/v1/.well-known/jwks.json"]
 
 
-def test_keys_that_cant_be_fetched_refuse_the_sign_in_and_say_why(anonymous, app, signer, caplog):
+def test_keys_that_cant_be_fetched_give_a_503_not_a_401_and_say_why(anonymous, app, signer, caplog):
     import jwt
 
     class Unreachable:
@@ -288,7 +288,7 @@ def test_keys_that_cant_be_fetched_refuse_the_sign_in_and_say_why(anonymous, app
 
     app.state.token_verifier.key_set = Unreachable()
     response = anonymous.get("/api/me", headers=bearer(signer.token(PERSON_A)))
-    assert response.status_code == 401
+    assert response.status_code == 503
     assert "no route to host" in caplog.text
 
 

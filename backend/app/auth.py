@@ -17,7 +17,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app import config, tables
 from app.db import get_engine
-from app.errors import Unauthorized
+from app.errors import Unauthorized, Unavailable
 
 AUDIENCE = "authenticated"
 SUPABASE_ALGORITHMS = ["ES256", "RS256"]
@@ -106,7 +106,7 @@ class SupabaseVerifier:
             )
         except jwt.PyJWKClientConnectionError as error:
             log.warning("Couldn't fetch Supabase's public keys: %s", error)
-            raise Unauthorized("Couldn't check the sign-in") from error
+            raise Unavailable("Couldn't check the sign-in. Try again in a moment.") from error
         except jwt.PyJWTError as error:
             raise Unauthorized("The sign-in isn't valid") from error
         return claims_from_payload(payload)
